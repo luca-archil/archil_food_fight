@@ -205,3 +205,4 @@
 /* ---- share ---- */
 .share { display: flex; flex-wrap: wrap; gap: 8px; }
 .share a.ghostBtn { display: inline-flex; align-items: center; text-decoration: none; }
+.signinRow { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }

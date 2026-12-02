@@ -26,6 +26,7 @@ import { buildJudgeInput, type JudgeInput, type Rubric } from "../src/verdict/ve
 import { checkPlan, createMatchupDisk, stamp, writeTasks, type Matchup, type Plan } from "../src/matchup/plan.js";
 import { checkpoint, judgeStep, printVerdict, type JudgeStepResult } from "../src/matchup/steps.js";
 import { applyBalanced, weightsRules } from "../src/matchup/weights.js";
+import { putFight, registryDisk, type FightEntry } from "../src/registry/registry.js";
 import { copyProfileToFight, finishProfile, loadProfileQuestions, profileState, profileTasks, restaurantDisk, sideEvents, startProfile, waitForProfile } from "../src/matchup/profile.js";
 
 const { values: a } = parseArgs({
@@ -46,6 +47,7 @@ const { values: a } = parseArgs({
     keep: { type: "boolean", default: false },
     disk: { type: "string" },
     from: { type: "string", default: "plan" },
+    "created-by": { type: "string", default: "cli" },
   },
 });
 const STAGES = ["plan", "research", "leads", "judge"] as const;
@@ -109,7 +111,7 @@ async function run() {
     matchup = (await getJson<Matchup>(disk, "matchup.json"))!;
     rubric = (await getJson<Rubric>(disk, "rubric.json"))!;
   } else {
-    ({ disk, matchup, rubric } = await createMatchupDisk(a.a!, a.b!, a.category!));
+    ({ disk, matchup, rubric } = await createMatchupDisk(a.a!, a.b!, a.category!, a["created-by"]));
   }
   const events = new EventLog(disk, runId);
   console.log(`${matchup.restaurant_a} vs ${matchup.restaurant_b} — ${matchup.category}\n  disk ${disk.id} (${REGION}), ${perSide} researcher(s) per side\n`);
@@ -344,6 +346,17 @@ const sbList = costs.reduce((x, y) => x + y.list_usd, 0);
 const med = (xs: number[]) => [...xs].sort((p, q) => p - q)[Math.floor(xs.length / 2)];
 if (aborted) console.log(`\nAborted: ${aborted}`);
 if (judged) printVerdict(judged);
+// Record the run's cost on its registry entry (admin page / daily spend). Runs can resume, so costs add up.
+if (disk && process.env.SFF_REGISTRY_DISK) {
+  try {
+    const reg = await registryDisk();
+    const m = await getJson<Matchup>(disk, "matchup.json");
+    const prev = await getJson<FightEntry & { cost_usd?: number; runs?: number }>(reg, `fights/${m?.id}.json`);
+    if (m) await putFight({ ...(prev ?? { id: m.id, disk: disk.id, a: m.restaurant_a, b: m.restaurant_b, category: m.category, created_at: m.created_at }), cost_usd: Math.round(((prev?.cost_usd ?? 0) + llmTotal + sbList) * 1000) / 1000, runs: (prev?.runs ?? 0) + 1, last_outcome: judged ? "judged" : aborted ? "aborted" : "failed", created_by: m.created_by } as FightEntry);
+  } catch (e) {
+    console.error(`  ! could not record cost in the registry: ${e}`);
+  }
+}
 console.log(`\nCost: LLM $${llmTotal.toFixed(3)} (${llm.length} agent runs) + sandboxes ${sbTotal.toFixed(4)} billed / ${sbList.toFixed(4)} at list price (${costs.length} sandboxes, ${costs.some((c) => c.source === "estimate") ? "estimated" : "from API"}) → ${(llmTotal + sbList).toFixed(3)} per matchup at list price`);
 console.log(`Time: ${(wall / 1000).toFixed(0)} s total · ${Object.entries(phase).map(([k, v]) => `${k.replace("_ms", "")} ${(v / 1000).toFixed(0)}s`).join(" · ")}`);
 console.log(`Archil ops (in-guest median ms): ${Object.entries(archilOps).map(([k, v]) => `${k}=${med(v)}${v.length > 1 ? ` (n=${v.length})` : ""}`).join(", ")}`);

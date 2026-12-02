@@ -1,5 +1,6 @@
 import Link from "next/link";
 import styles from "./site.module.css";
+import { AuthMenu } from "./auth";
 
 export function SiteHeader() {
   return (
@@ -18,6 +19,7 @@ export function SiteHeader() {
           <Link href="/#start" className={styles.navCta}>
             Start a fight
           </Link>
+          <AuthMenu />
         </nav>
       </div>
     </header>

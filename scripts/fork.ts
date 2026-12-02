@@ -34,6 +34,7 @@ const { values: a } = parseArgs({
     firewall: { type: "boolean", default: false },
     broker: { type: "boolean", default: false },
     resume: { type: "boolean", default: false },
+    by: { type: "string", default: "cli" },
   },
 });
 const FROM = ["research_done", "rebuttals_done"] as const;
@@ -58,7 +59,7 @@ const llm: { agent: string; cost_usd: number }[] = [];
 const t0 = performance.now();
 
 type ForkRecord = {
-  name: string; parent_disk: string; from: From; checkpoint: string; instruction: string; branch: string;
+  name: string; parent_disk: string; from: From; forked_by?: string; checkpoint: string; instruction: string; branch: string;
   status: "running" | "judged" | "failed"; created_at: string; finished_at?: string; error?: string;
   parent_winner?: string; winner?: string; score?: { a: number; b: number }; flipped?: boolean; cost_usd?: number;
 };
@@ -67,10 +68,10 @@ if (a.resume && !prior) throw new Error(`no fork ${name} on ${disk.id} to resume
 if (prior) ({ from, instruction } = prior);
 const rec: ForkRecord = prior
   ? { ...prior, status: "running", error: undefined, finished_at: undefined }
-  : { name, parent_disk: disk.id, from, checkpoint: "", instruction, branch: name, status: "running", created_at: new Date().toISOString() };
+  : { name, parent_disk: disk.id, from, forked_by: a.by, checkpoint: "", instruction, branch: name, status: "running", created_at: new Date().toISOString() };
 const save = () => putJson(disk, `${base}/fork.json`, rec);
 
-let tokenId: string | undefined;
+const tokenIds: string[] = [];
 try {
   const m = (await getJson<Matchup>(disk, "matchup.json"))!;
   const rubric = (await getJson<Rubric>(disk, "rubric.json"))!;
@@ -95,11 +96,19 @@ try {
 
   // 2. Sandboxes on the branch: create all, mount all with a per-fork token, revoke the token, then run agents.
   const roles = argue ? ["a-lead-c", "b-lead-c", "a-lead-r", "b-lead-r", "judge"] : ["judge"];
-  const tok = await disk.createToken(`fork ${name}`);
-  tokenId = tok.identifier;
+  // One token per sandbox: single use (consumed by that sandbox's mount) and expiring in 30 minutes, then revoked as
+  // soon as every sandbox has mounted — a token an agent could find in /proc is consumed, expiring and revoked.
+  const toks = new Map<string, { token: string; identifier: string }>();
+  for (const role of roles) {
+    const u = (await disk.addUser({ type: "token", nickname: `fork ${name} ${role}`, ttl: "30m", oneUse: true })) as { token?: string; identifier?: string };
+    if (!u.token || !u.identifier) throw new Error("server did not return a token");
+    toks.set(role, { token: u.token, identifier: u.identifier });
+    tokenIds.push(u.identifier);
+  }
   const sbs = new Map<string, Sandbox>();
   await Promise.all(
     roles.map(async (role) => {
+      const tok = toks.get(role)!;
       const sb = await createAgentSandbox({ disk, agentId: role, runId, useTemplate: true, noMount: true, firewall: a.firewall, egress: "research", brokerAnthropicKey: a.broker });
       sandboxes.push(sb);
       const r = await sh(sb, `mkdir -p ${MNT} && s=$(date +%s%N); archil mount ${disk.id} ${MNT} --region ${REGION} --branch ${shq(name)} --conditional >/tmp/mount.out 2>&1; rc=$?; echo "ms=$(( ($(date +%s%N)-s)/1000000 ))"; exit $rc`, { env: { ARCHIL_MOUNT_TOKEN: tok.token } });
@@ -109,9 +118,9 @@ try {
     }),
   );
   t = performance.now();
-  await disk.removeTokenUser(tok.identifier);
-  tokenId = undefined;
-  await events.emit({ agent: "orchestrator", role: "orchestrator", type: "token_revoked", ms: Math.round(performance.now() - t), mounts: roles.length });
+  await Promise.all(tokenIds.map((id) => disk.removeTokenUser(id)));
+  tokenIds.length = 0;
+  await events.emit({ agent: "orchestrator", role: "orchestrator", type: "token_revoked", ms: Math.round(performance.now() - t), mounts: roles.length, one_use: true, ttl: "30m" });
 
   const read = async (sb: Sandbox, path: string) => {
     const r = await sh(sb, `cat ${shq(`${MNT}/${path}`)}`);
@@ -120,7 +129,7 @@ try {
   };
   // Never mirror anything that contains the (already revoked) token.
   const mirror = async (key: string, body: string) => {
-    if (body.includes(tok.token)) throw new Error(`refusing to publish ${key}: contains the mount token`);
+    if ([...toks.values()].some((x) => body.includes(x.token))) throw new Error(`refusing to publish ${key}: contains the mount token`);
     await disk.putObject(`${base}/${key}`, body, key.endsWith(".json") ? "application/json" : "text/markdown");
   };
   const forkLine = `\n**This is a fork ("what if…?").** Extra instruction from the viewer: **${instruction}**\n`;
@@ -183,7 +192,7 @@ try {
   rec.error = e instanceof Error ? e.message : String(e);
   console.error(`Fork failed: ${rec.error}`);
 } finally {
-  if (tokenId) await disk.removeTokenUser(tokenId).catch(() => {});
+  await Promise.all(tokenIds.map((id) => disk.removeTokenUser(id).catch(() => {})));
   for (const sb of sandboxes) {
     const c = await destroySandbox(sb);
     if (c) costs.push(c);

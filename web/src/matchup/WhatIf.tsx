@@ -5,7 +5,8 @@
  */
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import { SignInButtons, useMe } from "@/site/auth";
 import { sideName } from "@/lib/toSource";
 import type { MatchupView } from "@/lib/types";
 import styles from "./matchup.module.css";
@@ -23,10 +24,8 @@ export function WhatIf({ view }: { view: MatchupView }) {
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [enabled, setEnabled] = useState<boolean | null>(null);
-  useEffect(() => {
-    fetch("/api/status").then((r) => r.json()).then((s) => setEnabled(!!s.runs_enabled)).catch(() => setEnabled(false));
-  }, []);
+  const me = useMe();
+  const enabled = me ? me.runs_enabled : null;
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -98,9 +97,16 @@ export function WhatIf({ view }: { view: MatchupView }) {
             </label>
           ))}
         </fieldset>
-        <button className={styles.forkBtn} disabled={busy || enabled === false}>
-          {busy ? "Branching the disk…" : "Run the what-if"}
-        </button>
+        {me && !me.user ? (
+          <div className={styles.signinRow}>
+            <span className="muted">Sign in to run a what-if.</span>
+            <SignInButtons me={me} />
+          </div>
+        ) : (
+          <button className={styles.forkBtn} disabled={busy || enabled === false}>
+            {busy ? "Branching the disk…" : "Run the what-if"}
+          </button>
+        )}
         <p className={styles.hint} role={error ? "alert" : undefined}>
           {error ?? (enabled === false ? "Forks are paused on this server right now." : "Research is reused, so a what-if is a fraction of a full fight.")}
         </p>

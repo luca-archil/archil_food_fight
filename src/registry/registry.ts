@@ -11,7 +11,11 @@
 import type { Disk } from "disk";
 import { archil, getJson, putJson } from "../lib/archil.js";
 
-export type FightEntry = { id: string; disk: string; a: string; b: string; category: string; created_at: string; featured?: boolean };
+export type FightEntry = {
+  id: string; disk: string; a: string; b: string; category: string; created_at: string; featured?: boolean;
+  /** filled in by the orchestrator when a run ends (resumes add up) */
+  created_by?: string; cost_usd?: number; runs?: number; last_outcome?: string;
+};
 
 export type ProfileInfo = {
   rev: string; // profiles/<rev>/ on the restaurant disk, e.g. 20261201
