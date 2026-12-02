@@ -1,0 +1,989 @@
+{
+  "disk": "dsk-000000000018e529",
+  "a": "La Taqueria",
+  "b": "El Farolito",
+  "category": "Mission burrito",
+  "criteria": [
+    {
+      "key": "authenticity",
+      "name": "Authenticity"
+    },
+    {
+      "key": "quality",
+      "name": "Food quality"
+    },
+    {
+      "key": "value",
+      "name": "Value"
+    },
+    {
+      "key": "consistency",
+      "name": "Consistency"
+    },
+    {
+      "key": "convenience",
+      "name": "Convenience"
+    }
+  ],
+  "claims": [
+    {
+      "id": "a-001-c1",
+      "side": "a",
+      "task": "a-001",
+      "criterion": "authenticity",
+      "stance": "against",
+      "jab": "Even The Infatuation says your 'Mission-style' is up for debate.",
+      "claim": "The Infatuation says La Taqueria has served riceless burritos since 1973 and calls it debatable whether they are Mission-style, but excellent.",
+      "quote": "This Mission taqueria has been serving riceless burritos since opening in 1973. Are they Mission-style? It's up for debate, but we will say that they're excellent.",
+      "url": "https://www.theinfatuation.com/san-francisco/reviews/la-taqueria",
+      "source_date": "2025-02-20"
+    },
+    {
+      "id": "a-001-c2",
+      "side": "a",
+      "task": "a-001",
+      "criterion": "authenticity",
+      "stance": "for",
+      "jab": "Our carne asada is the best meat here, per The Infatuation.",
+      "claim": "The Infatuation names carne asada the best meat and says dorado style means the burrito is crisped on the plancha.",
+      "quote": "The carne asada is the best meat here, and you should get it in a super burrito.",
+      "url": "https://www.theinfatuation.com/san-francisco/reviews/la-taqueria",
+      "source_date": "2025-02-20"
+    },
+    {
+      "id": "a-001-c3",
+      "side": "a",
+      "task": "a-001",
+      "criterion": "authenticity",
+      "stance": "for",
+      "jab": "No rice filler: our meat and beans get the spotlight.",
+      "claim": "Without rice, the meat, pinto beans, guacamole and cheese show off, according to The Infatuation.",
+      "quote": "Without rice, the meat, pinto beans, guacamole, and cheese really get to show off, which makes for fantastic (if a little messy) last few bites.",
+      "url": "https://www.theinfatuation.com/san-francisco/reviews/la-taqueria",
+      "source_date": "2025-02-20"
+    },
+    {
+      "id": "a-001-c4",
+      "side": "a",
+      "task": "a-001",
+      "criterion": "authenticity",
+      "stance": "for",
+      "jab": "Flour tortilla, beans, grilled meat, dorado crisp: we skip the rice.",
+      "claim": "Tasting Table describes Mission-style burritos with pinto or refried beans, salsa and proteins in large flour tortillas, with many ordered dorado style (grilled crisp), and no rice.",
+      "quote": "Instead of rice, pinto or refried beans , salsa, and proteins are packed into large flour tortillas. Many customers order their burritos \"dorado style,\" which means the tortilla is grilled",
+      "url": "https://www.tastingtable.com/2309084/best-burrito-california-la-taqueria-mission-style/",
+      "source_date": "2026-11-15"
+    },
+    {
+      "id": "a-001-c5",
+      "side": "a",
+      "task": "a-001",
+      "criterion": "authenticity",
+      "stance": "against",
+      "jab": "Most burritos pack rice. Yours skips it, so much for classic.",
+      "claim": "Tasting Table notes that most burritos are packed with rice, so La Taqueria's no-rice version departs from the usual formula.",
+      "quote": "Most burritos are packed with rice, but at one restaurant in San Francisco, customers are treated to a heartier version.",
+      "url": "https://www.tastingtable.com/2309084/best-burrito-california-la-taqueria-mission-style/",
+      "source_date": "2026-11-15"
+    },
+    {
+      "id": "a-002-c1",
+      "side": "a",
+      "task": "a-002",
+      "criterion": "authenticity",
+      "stance": "for",
+      "jab": "Our carne asada is the best meat here, says The Infatuation.",
+      "claim": "The Infatuation names carne asada the best meat at La Taqueria and notes a free green salsa on every table, with red salsa or blistered serranos available on request.",
+      "quote": "The carne asada is the best meat here, and you should get it in a super burrito. Then pair it with the free green salsa on every table",
+      "url": "https://www.theinfatuation.com/san-francisco/reviews/la-taqueria",
+      "source_date": "2025-02-20"
+    },
+    {
+      "id": "a-002-c2",
+      "side": "a",
+      "task": "a-002",
+      "criterion": "authenticity",
+      "stance": "against",
+      "jab": "Even The Infatuation says your 'Mission-style' is up for debate.",
+      "claim": "The Infatuation says La Taqueria's riceless burritos, served since 1973, are excellent, but whether they count as Mission-style is debated.",
+      "quote": "Are they Mission-style? It's up for debate, but we will say that they're excellent.",
+      "url": "https://www.theinfatuation.com/san-francisco/reviews/la-taqueria",
+      "source_date": "2025-02-20"
+    },
+    {
+      "id": "a-002-c3",
+      "side": "a",
+      "task": "a-002",
+      "criterion": "authenticity",
+      "stance": "against",
+      "jab": "Your tacos are 'a category of their own', not CDMX-style.",
+      "claim": "SF Standard, with a Mexico City taco fan, set La Taqueria's tacos apart from the simple CDMX-style meat-cilantro-onion taco, calling them overstuffed and a category of their own.",
+      "quote": "or even the delicious, overstuffed little beasts at La Taqueria (which are essentially a category of their own).",
+      "url": "https://sfstandard.com/2026/07/21/best-tacos-san-francisco/",
+      "source_date": "2026-07-21"
+    },
+    {
+      "id": "a-002-c4",
+      "side": "a",
+      "task": "a-002",
+      "criterion": "authenticity",
+      "stance": "for",
+      "jab": "Our dorado style gets crisped on the plancha. Your move.",
+      "claim": "The Infatuation lists a dorado-style option, crisped on the plancha, and ways to dial up the heat, showing a customizable, griddle-based menu.",
+      "quote": "you can get your burrito dorado style (crisped on the plancha)",
+      "url": "https://www.theinfatuation.com/san-francisco/reviews/la-taqueria",
+      "source_date": "2025-02-20"
+    },
+    {
+      "id": "a-003-c1",
+      "side": "a",
+      "task": "a-003",
+      "criterion": "quality",
+      "stance": "for",
+      "jab": "Our riceless burrito? The Infatuation says excellent, every filling shines.",
+      "claim": "The Infatuation calls La Taqueria's riceless burritos excellent, with meat, beans, guacamole and cheese showcased.",
+      "quote": "Are they Mission-style? It's up for debate, but we will say that they're excellent. Without rice, the meat, pinto beans, guacamole, and cheese really get to show off",
+      "url": "https://www.theinfatuation.com/san-francisco/reviews/la-taqueria",
+      "source_date": "2025-02-20"
+    },
+    {
+      "id": "a-003-c2",
+      "side": "a",
+      "task": "a-003",
+      "criterion": "quality",
+      "stance": "for",
+      "jab": "Our carne asada is the best meat here, says The Infatuation.",
+      "claim": "The Infatuation names carne asada the best meat and suggests a super burrito, optionally dorado style for a meltier result.",
+      "quote": "The carne asada is the best meat here, and you should get it in a super burrito.",
+      "url": "https://www.theinfatuation.com/san-francisco/reviews/la-taqueria",
+      "source_date": "2025-02-20"
+    },
+    {
+      "id": "a-003-c3",
+      "side": "a",
+      "task": "a-003",
+      "criterion": "quality",
+      "stance": "for",
+      "jab": "Tasting Table: no rice cushion, so our grilled meat headlines.",
+      "claim": "Tasting Table says the rice-free build lets grilled meat take center stage and the fillings are perfectly cooked.",
+      "quote": "Each bite offers the ideal combination of perfectly cooked meat and fillings, and without extra rice to cushion the middle, the taste of grilled meat can take center stage.",
+      "url": "https://www.tastingtable.com/2309084/best-burrito-california-la-taqueria-mission-style/",
+      "source_date": "2026-11-15"
+    },
+    {
+      "id": "a-003-c4",
+      "side": "a",
+      "task": "a-003",
+      "criterion": "quality",
+      "stance": "against",
+      "jab": "Your 8.6 trails El Farolito's 9.3 on The Infatuation.",
+      "claim": "The Infatuation rates La Taqueria 8.6 while rating Taqueria El Farolito 9.3 and saying it makes the best burritos in SF.",
+      "quote": "El Farolito in the Mission makes the best burritos in San Francisco.",
+      "url": "https://www.theinfatuation.com/san-francisco/reviews/la-taqueria",
+      "source_date": "2025-02-20"
+    },
+    {
+      "id": "a-003-c5",
+      "side": "a",
+      "task": "a-003",
+      "criterion": "quality",
+      "stance": "against",
+      "jab": "One diner calls your burritos 'super mid'. Messy finish too!",
+      "claim": "Tasting Table notes at least one dissenting visitor calling the burritos mid, plus messy final bites.",
+      "quote": "\"Their burritos are super mid to me,\" wrote one commenter on Instagram .",
+      "url": "https://www.tastingtable.com/2309084/best-burrito-california-la-taqueria-mission-style/",
+      "source_date": "2026-11-15"
+    },
+    {
+      "id": "a-004-c1",
+      "side": "a",
+      "task": "a-004",
+      "criterion": "value",
+      "stance": "for",
+      "jab": "$14.60 and the best burrito in San Francisco. Worth every dollar.",
+      "claim": "Ali Khan Eats paid $14.60 for La Taqueria's carne asada and chorizo burrito, dorado style, and still named it the best burrito in San Francisco, even though it was the priciest of those he tried.",
+      "quote": "And that is after I forked over the $14.60 for this piece of burrito legend . Yeah, the most expensive one of the lot was indeed my favorite.",
+      "url": "https://alikhaneats.com/best-burrito-in-san-francisco/",
+      "source_date": null
+    },
+    {
+      "id": "a-004-c2",
+      "side": "a",
+      "task": "a-004",
+      "criterion": "value",
+      "stance": "for",
+      "jab": "No rice filler. Ours is filling and you'll actually finish it.",
+      "claim": "Ali Khan says La Taqueria's riceless burrito is lighter than the rice-filled Mission competition and filling on its own, so you stand a good chance of finishing it.",
+      "quote": "Compared to the other burritos, La Taqueria's is far lighter due to the lack of rice. It also means one stands a good chance of finishing it.",
+      "url": "https://alikhaneats.com/best-burrito-in-san-francisco/",
+      "source_date": null
+    },
+    {
+      "id": "a-004-c3",
+      "side": "a",
+      "task": "a-004",
+      "criterion": "value",
+      "stance": "for",
+      "jab": "The Infatuation says get our carne asada in a super burrito.",
+      "claim": "The Infatuation (Feb 2025) recommends getting La Taqueria's carne asada, its best meat, in a super burrito, and gives the riceless burrito an 8.6 rating and a Cheap Eats tag.",
+      "quote": "The carne asada is the best meat here, and you should get it in a super burrito.",
+      "url": "https://www.theinfatuation.com/san-francisco/reviews/la-taqueria",
+      "source_date": "2025-02-20"
+    },
+    {
+      "id": "a-004-c4",
+      "side": "a",
+      "task": "a-004",
+      "criterion": "value",
+      "stance": "for",
+      "jab": "Time Out called ours a giant foil-wrapped burrito, and it's still king.",
+      "claim": "Time Out's older review described La Taqueria's burrito as a giant for under $10, so prices have clearly risen since then.",
+      "quote": "For under $10, this no-frills joint will serve you a giant foil-wrapped version filled with beans, cheese, salsa and meats",
+      "url": "https://timeout.com/san-francisco/restaurants/la-taqueria",
+      "source_date": "2018-01-04"
+    },
+    {
+      "id": "a-004-c5",
+      "side": "a",
+      "task": "a-004",
+      "criterion": "value",
+      "stance": "against",
+      "jab": "Even Project SF calls El Farolito bigger and the better value than you.",
+      "claim": "A Project SF guide says El Farolito's super burrito is bigger, cheaper per ounce and the better value, in contrast to La Taqueria's riceless burrito.",
+      "quote": "Its super burrito has rice, and it is bigger, cheaper per ounce and open until three in the morning.",
+      "url": "https://projectsf.com/guides/best-burrito-san-francisco/",
+      "source_date": null
+    },
+    {
+      "id": "a-004-c6",
+      "side": "a",
+      "task": "a-004",
+      "criterion": "value",
+      "stance": "against",
+      "jab": "You need a $20 bill for a burrito. Pricey, La Taqueria.",
+      "claim": "Ali Khan Eats says burritos in the Mission, La Taqueria's included, are overpriced and that you should bring a $20 bill.",
+      "quote": "burritos in the Mission district of San Francisco are dare I say . . overpriced.",
+      "url": "https://alikhaneats.com/best-burrito-in-san-francisco/",
+      "source_date": null
+    },
+    {
+      "id": "a-005-c1",
+      "side": "a",
+      "task": "a-005",
+      "criterion": "consistency",
+      "stance": "for",
+      "jab": "Since 1973, still excellent. Your burrito's got no such track record.",
+      "claim": "The Infatuation (Feb 2025) calls La Taqueria's riceless burritos excellent and says it has served them since 1973, with an ongoing stop worth making.",
+      "quote": "This Mission taqueria has been serving riceless burritos since opening in 1973. Are they Mission-style? It's up for debate, but we will say that they're excellent.",
+      "url": "https://www.theinfatuation.com/san-francisco/reviews/la-taqueria",
+      "source_date": "2025-02-20"
+    },
+    {
+      "id": "a-005-c2",
+      "side": "a",
+      "task": "a-005",
+      "criterion": "consistency",
+      "stance": "for",
+      "jab": "Dozens of imitators, and we're still the giant. Time Out said so.",
+      "claim": "Time Out (2018) called La Taqueria an undisputed favorite among Mission-style burrito spots, still a giant amid dozens of imitators.",
+      "quote": "Home of the original Mission-style burrito, still a giant in a neighborhood now filled with dozens of imitators.",
+      "url": "https://www.timeout.com/san-francisco/restaurants/la-taqueria",
+      "source_date": "2018-01-04"
+    },
+    {
+      "id": "a-005-c3",
+      "side": "a",
+      "task": "a-005",
+      "criterion": "consistency",
+      "stance": "against",
+      "jab": "Even fans say you've slipped: 'super mid' and declining service.",
+      "claim": "Tasting Table (Nov 2026) reports fans praise the burritos, but notes a commenter calling them mid and longtime visitors noting a service decline.",
+      "quote": "Not every customer has been pleased recently with the California haunt, however. \"Their burritos are super mid to me,\" wrote one commenter on Instagram .",
+      "url": "https://www.tastingtable.com/2309084/best-burrito-california-la-taqueria-mission-style/",
+      "source_date": "2026-11-15"
+    },
+    {
+      "id": "a-005-c4",
+      "side": "a",
+      "task": "a-005",
+      "criterion": "consistency",
+      "stance": "against",
+      "jab": "Messy last bites, and The Infatuation rates El Farolito higher.",
+      "claim": "The Infatuation says the burrito is messy at the end and that dorado style is optional, as-is often being satisfying enough; it rates El Farolito higher (9.3 vs 8.6).",
+      "quote": "which makes for fantastic (if a little messy) last few bites.",
+      "url": "https://www.theinfatuation.com/san-francisco/reviews/la-taqueria",
+      "source_date": "2025-02-20"
+    },
+    {
+      "id": "a-006-c1",
+      "side": "a",
+      "task": "a-006",
+      "criterion": "convenience",
+      "stance": "against",
+      "jab": "Our doors close by 8:45 — you're no late-night burrito run.",
+      "claim": "Time Out lists La Taqueria's hours as Tues-Sat 11am-8:45pm and Sun 11am-7:45pm, at 2889 Mission St near 24th St BART (listing dated 2018).",
+      "quote": "Opening hours: Tues-Sat 11am-8:45pm, Sun 11am-7:45pm",
+      "url": "https://www.timeout.com/san-francisco/restaurants/la-taqueria",
+      "source_date": "2018-01-04"
+    },
+    {
+      "id": "a-006-c2",
+      "side": "a",
+      "task": "a-006",
+      "criterion": "convenience",
+      "stance": "for",
+      "jab": "Our spot sits at 24th St BART — no car needed.",
+      "claim": "Time Out notes the Mission location is served by BART at 24th St Mission and several bus lines.",
+      "quote": "Transport: BART to 24th St Mission/bus 12, 14, 48, 49, 67",
+      "url": "https://www.timeout.com/san-francisco/restaurants/la-taqueria",
+      "source_date": "2018-01-04"
+    },
+    {
+      "id": "a-006-c3",
+      "side": "a",
+      "task": "a-006",
+      "criterion": "convenience",
+      "stance": "against",
+      "jab": "No reservations, no credit cards? Bring cash to your burrito fight.",
+      "claim": "The SF Chronicle's 2017 Top 100 listing said no reservations or credit cards were accepted, with Tue-Sat 11-9 and Sunday until 8 pm.",
+      "quote": "Open Tuesday-Saturday 11 a.m.- 9 p.m; 8 p.m. on Sunday. Beer. No reservations or credit cards accepted.",
+      "url": "https://projects.sfchronicle.com/2017/top-100-restaurants/la-taqueria",
+      "source_date": "2017-01-01"
+    },
+    {
+      "id": "a-006-c4",
+      "side": "a",
+      "task": "a-006",
+      "criterion": "convenience",
+      "stance": "against",
+      "jab": "Lines around the block? Your burrito must be worth the wait.",
+      "claim": "Square's profile says lines have stretched around the block as the restaurant grew, and the line has persisted.",
+      "quote": "As the business grew, so did the lines, stretching around the block.",
+      "url": "https://squareup.com/us/en/the-bottom-line/selling-anywhere/miguel-jara-la-taqueria",
+      "source_date": null
+    },
+    {
+      "id": "b-001-c1",
+      "side": "b",
+      "task": "b-001",
+      "criterion": "authenticity",
+      "stance": "for",
+      "jab": "Our carne asada, carnitas, al pastor: tender, well-spiced. The Infatuation agrees.",
+      "claim": "The Infatuation's review credits El Farolito's carne asada, carnitas and al pastor as tender and well-spiced, and calls its super burritos consistent.",
+      "quote": "all thanks to their tender, well-spiced carne asada, carnitas, and al pastor. That, plus the fact that their super burritos are flawless, consistent, and delicious",
+      "url": "https://www.theinfatuation.com/san-francisco/reviews/taqueria-el-farolito",
+      "source_date": "2024-06-03"
+    },
+    {
+      "id": "b-001-c2",
+      "side": "b",
+      "task": "b-001",
+      "criterion": "authenticity",
+      "stance": "for",
+      "jab": "Mission-style burrito? The Infatuation says ours is the best in SF.",
+      "claim": "The Infatuation titles its El Farolito review as naming it the best Mission-style burrito in SF, and picks the carne asada super burrito as the best of the meats.",
+      "quote": "El Farolito's Mission-style burrito is the best in SF",
+      "url": "https://www.theinfatuation.com/san-francisco/reviews/taqueria-el-farolito",
+      "source_date": "2024-06-03"
+    },
+    {
+      "id": "b-001-c3",
+      "side": "b",
+      "task": "b-001",
+      "criterion": "authenticity",
+      "stance": "for",
+      "jab": "Our carne asada rivals the marinated pork. Rare, said Tasting Table.",
+      "claim": "Tasting Table's Jonathan Kauffman said the Mission/24th St shop is one of the oldest taquerias in town and its carne asada is as flavorful as the marinated pork, with a balanced super burrito.",
+      "quote": "the rare shop where the carne asada is as flavorful as the marinated pork, and where the cooks stuff a super burrito with the right balance of sour cream, cheese and guacamole",
+      "url": "https://www.tastingtable.com/698445/9209/",
+      "source_date": "2012-06-25"
+    },
+    {
+      "id": "b-001-c4",
+      "side": "b",
+      "task": "b-001",
+      "criterion": "authenticity",
+      "stance": "for",
+      "jab": "Number one burrito in the city, per The Infatuation. Crispy al pastor!",
+      "claim": "The Infatuation's best-burrito guide ranks El Farolito #1 (9.3), praising crispy al pastor and tender carne asada in a super burrito with sour cream, guacamole and cheese.",
+      "quote": "El Farolito's crispy al pastor and tender carne asada await. Choose one of these meats in super burrito form.",
+      "url": "https://theinfatuation.com/san-francisco/guides/best-burrito-san-francisco",
+      "source_date": "2025-08-05"
+    },
+    {
+      "id": "b-001-c5",
+      "side": "b",
+      "task": "b-001",
+      "criterion": "authenticity",
+      "stance": "against",
+      "jab": "Praise for your sour cream and guac, but tortilla, rice, beans? Silence.",
+      "claim": "The Infatuation describes the El Farolito burrito mainly by meat and the sour cream/guacamole/cheese fillings; it says nothing about tortilla steaming or griddling, or rice and bean style.",
+      "quote": "stuffed with a wonderful mix of sour cream, guacamole, and cheese.",
+      "url": "https://theinfatuation.com/san-francisco/guides/best-burrito-san-francisco",
+      "source_date": "2025-08-05"
+    },
+    {
+      "id": "b-002-c1",
+      "side": "b",
+      "task": "b-002",
+      "criterion": "authenticity",
+      "stance": "for",
+      "jab": "Our carne asada, carnitas and al pastor? Tender and well-spiced, says Infatuation.",
+      "claim": "The Infatuation credits El Farolito's tender, well-spiced carne asada, carnitas and al pastor, the classic taqueria meats, for its standing since 1983.",
+      "quote": "It’s the undisputed champion of the town-wide taqueria show, all thanks to their tender, well-spiced carne asada, carnitas, and al pastor.",
+      "url": "https://theinfatuation.com/san-francisco/reviews/taqueria-el-farolito",
+      "source_date": "2024-06-03"
+    },
+    {
+      "id": "b-002-c2",
+      "side": "b",
+      "task": "b-002",
+      "criterion": "authenticity",
+      "stance": "for",
+      "jab": "Try one of each meat as a taco. Infatuation says so!",
+      "claim": "The Infatuation suggests trying each meat in taco form and calls the quesadilla a foolproof order.",
+      "quote": "another foolproof order is their stunner of a quesadilla, which is a messy, glorious experience in itself. Or if you really want to be methodical about it, try one of each meat in taco form.",
+      "url": "https://theinfatuation.com/san-francisco/reviews/taqueria-el-farolito",
+      "source_date": "2024-06-03"
+    },
+    {
+      "id": "b-002-c3",
+      "side": "b",
+      "task": "b-002",
+      "criterion": "authenticity",
+      "stance": "for",
+      "jab": "Chronicle: our fresh carne asada is the move, in any vessel.",
+      "claim": "The SF Chronicle says the freshly cooked carne asada is the best order whether in a taco, torta, burrito or quesadilla, and ranks the super quesadilla alongside La Taqueria's burrito dorado.",
+      "quote": "regardless of your vessel of choice (taco, torta, forearm-size burrito, the must-order quesadilla), the freshly cooked carne asada is the move here.",
+      "url": "https://projects.sfchronicle.com/top-100-restaurants/mission",
+      "source_date": null
+    },
+    {
+      "id": "b-002-c4",
+      "side": "b",
+      "task": "b-002",
+      "criterion": "authenticity",
+      "stance": "for",
+      "jab": "Chronicle calls us the idyll of the genre. Pillar status!",
+      "claim": "The Chronicle describes El Farolito as the idyll of the taqueria genre and a cultural pillar of the Mission.",
+      "quote": "taquerias must remain the cultural and culinary pillars of the neighborhood. El Farolito is the idyll of the genre",
+      "url": "https://projects.sfchronicle.com/top-100-restaurants/mission",
+      "source_date": null
+    },
+    {
+      "id": "b-002-c5",
+      "side": "b",
+      "task": "b-002",
+      "criterion": "authenticity",
+      "stance": "against",
+      "jab": "Your signature burrito has California roots, says Time Out.",
+      "claim": "Time Out frames the Mission burrito, El Farolito's signature, as a California creation of the 1960s, which cuts against claims of regional Mexican roots.",
+      "quote": "The Mission burrito has its roots in 1960s California, but it went on to conquer the entire country",
+      "url": "https://www.timeout.com/san-francisco/restaurants/el-farolito",
+      "source_date": "2016-11-09"
+    },
+    {
+      "id": "b-002-c6",
+      "side": "b",
+      "task": "b-002",
+      "criterion": "authenticity",
+      "stance": "against",
+      "jab": "Your quesadilla is a drunken rite of passage, not a tradition.",
+      "claim": "The Infatuation's praise focuses on a late-night super quesadilla suiza and Mission super burritos; it mentions no salsas, handmade tortillas or regional specialties.",
+      "quote": "This isn’t so much a quesadilla as it is a late-night, drunken rite of passage. It’s huge, slightly chaotic, and at its most delicious at 2am",
+      "url": "https://theinfatuation.com/san-francisco/reviews/taqueria-el-farolito",
+      "source_date": "2024-06-03"
+    },
+    {
+      "id": "b-003-c1",
+      "side": "b",
+      "task": "b-003",
+      "criterion": "quality",
+      "stance": "for",
+      "jab": "Our super burritos? The Infatuation says flawless, consistent, delicious.",
+      "claim": "The Infatuation (9.3 rating) calls El Farolito's super burritos flawless, consistent and delicious, with well-spiced, tender meats.",
+      "quote": "their super burritos are flawless, consistent, and delicious, whether you eat one after a night out around Valencia Street or for lunch on a random Wednesday.",
+      "url": "https://theinfatuation.com/san-francisco/reviews/taqueria-el-farolito",
+      "source_date": "2024-06-03"
+    },
+    {
+      "id": "b-003-c2",
+      "side": "b",
+      "task": "b-003",
+      "criterion": "quality",
+      "stance": "for",
+      "jab": "Our carne asada burrito: tender, perfectly cooked steak, says The Infatuation.",
+      "claim": "The Infatuation singles out the carne asada super burrito, with tender, perfectly cooked steak.",
+      "quote": "The steak is tender and perfectly cooked, and mixes together with all the fixings to facilitate one burrito-fueled, out-of-body experience.",
+      "url": "https://theinfatuation.com/san-francisco/reviews/taqueria-el-farolito",
+      "source_date": "2024-06-03"
+    },
+    {
+      "id": "b-003-c3",
+      "side": "b",
+      "task": "b-003",
+      "criterion": "quality",
+      "stance": "for",
+      "jab": "Our fillings hit ideal ratios of sour cream, guac and cheese.",
+      "claim": "The Infatuation praises the filling balance: flavorful meat with ideal ratios of sour cream, guacamole and cheese.",
+      "quote": "stuffed with that flavorful meat and the ideal ratios of sour cream, guacamole, and cheese.",
+      "url": "https://theinfatuation.com/san-francisco/reviews/taqueria-el-farolito",
+      "source_date": "2024-06-03"
+    },
+    {
+      "id": "b-003-c4",
+      "side": "b",
+      "task": "b-003",
+      "criterion": "quality",
+      "stance": "for",
+      "jab": "Time Out: giant Super Burrito, loaded with sour cream, cheese, avocado.",
+      "claim": "Time Out (4/5 stars, 2016) describes the Super Burrito as giant and loaded with meat, standard fixings, sour cream, cheese and avocado.",
+      "quote": "The giant \"Super Burrito\" comes loaded with your choice of meat, all the standard fixin's, plus sour cream, cheese and avocado",
+      "url": "https://www.timeout.com/san-francisco/restaurants/el-farolito",
+      "source_date": "2016-11-09"
+    },
+    {
+      "id": "b-003-c5",
+      "side": "b",
+      "task": "b-003",
+      "criterion": "quality",
+      "stance": "against",
+      "jab": "Even The Bold Italic found your carnitas a tad dry.",
+      "claim": "A 2015 Bold Italic ranking praised the carnitas super burrito's avocado and spicy carnitas but ranked El Farolito third of seven, docking points because the meat was a bit dry.",
+      "quote": "One slight drawback was that the meat was a tad on the dry side, for which I docked points.",
+      "url": "https://www.thebolditalic.com/here-are-some-of-the-best-burrito-joints-in-the-mission-the-bold-italic-san-francisco/",
+      "source_date": "2015-08-31"
+    },
+    {
+      "id": "b-003-c6",
+      "side": "b",
+      "task": "b-003",
+      "criterion": "quality",
+      "stance": "for",
+      "jab": "Bold Italic ranked us third, and La Taqueria sixth.",
+      "claim": "The same Bold Italic review called the burrito very good, with high-quality spicy carnitas and generous avocado, and rated El Farolito above La Taqueria in its test.",
+      "quote": "The carnitas in the burrito is of a high quality and spicy. Additionally, the burrito is loaded with avocado slices, which you don't see at every burrito joint",
+      "url": "https://www.thebolditalic.com/here-are-some-of-the-best-burrito-joints-in-the-mission-the-bold-italic-san-francisco/",
+      "source_date": "2015-08-31"
+    },
+    {
+      "id": "b-004-c1",
+      "side": "b",
+      "task": "b-004",
+      "criterion": "value",
+      "stance": "for",
+      "jab": "Our super burrito: $8.25, avocado, sour cream, cheese. Yours?",
+      "claim": "El Farolito's website menu lists a Super Burrito at $8.25 (cheese, sour cream, avocado added), with a choice of meats including carne asada.",
+      "quote": "Super Burrito $8.25 Regular burrito plus cheese, sour cream, and avocado.",
+      "url": "https://elfarolitosf.com/menu",
+      "source_date": null
+    },
+    {
+      "id": "b-004-c2",
+      "side": "b",
+      "task": "b-004",
+      "criterion": "value",
+      "stance": "for",
+      "jab": "Our basic burrito is $7.25. Beans, rice, meat, done.",
+      "claim": "The same menu lists a regular burrito (carne asada is among the meat choices) at $7.25.",
+      "quote": "Regular Burrito $7.25 Rice, beans, salsa, onion, and cilantro in a flour tortilla.",
+      "url": "https://elfarolitosf.com/menu",
+      "source_date": null
+    },
+    {
+      "id": "b-004-c3",
+      "side": "b",
+      "task": "b-004",
+      "criterion": "value",
+      "stance": "against",
+      "jab": "Your own menu admits those prices might not be current!",
+      "claim": "The menu page itself warns that prices may not reflect current offerings, so the listed prices are not guaranteed current.",
+      "quote": "Menu items and prices may not reflect the most current offerings. Please check with the restaurant for up-to-date pricing and availability.",
+      "url": "https://elfarolitosf.com/menu",
+      "source_date": null
+    },
+    {
+      "id": "b-004-c4",
+      "side": "b",
+      "task": "b-004",
+      "criterion": "value",
+      "stance": "for",
+      "jab": "Forearm-long, not skimpy on meat, about ten bucks. Value!",
+      "claim": "A diner testimonial on the restaurant's own site describes the super burrito as forearm-length, generous with meat, at about ten dollars (testimonials are curated by the restaurant).",
+      "quote": "The super burrito is roughly the length of a forearm. All items evenly distributed and they are not skimpy with the meat unlike other spots.",
+      "url": "https://elfarolitosf.com/",
+      "source_date": "2025-03-01"
+    },
+    {
+      "id": "b-004-c5",
+      "side": "b",
+      "task": "b-004",
+      "criterion": "value",
+      "stance": "for",
+      "jab": "A Bold Italic writer called our super burrito 'a fantastic value'.",
+      "claim": "A Bold Italic writer ranking 24th Street-area burritos called El Farolito's carnitas super burrito, at a little over $8, a fantastic value, though the meat was a tad dry (undated page; price is older).",
+      "quote": "The burrito was very good and, at a little over $8, a fantastic value.",
+      "url": "https://www.thebolditalic.com/here-are-some-of-the-best-burrito-joints-in-the-mission-the-bold-italic-san-francisco/",
+      "source_date": null
+    },
+    {
+      "id": "b-004-c6",
+      "side": "b",
+      "task": "b-004",
+      "criterion": "value",
+      "stance": "against",
+      "jab": "Even Bold Italic ranked you third, behind a cheaper, higher-scoring burrito.",
+      "claim": "In the same ranking, Taqueria Vallarta's $9 carnitas super burrito was called the biggest tried and shareable, and La Espiga De Oro scored higher than El Farolito, so El Farolito is not the clear size or value winner there.",
+      "quote": "#3. El Farolito (2779 Mission Street), 3.94 average score",
+      "url": "https://www.thebolditalic.com/here-are-some-of-the-best-burrito-joints-in-the-mission-the-bold-italic-san-francisco/",
+      "source_date": null
+    },
+    {
+      "id": "b-005-c1",
+      "side": "b",
+      "task": "b-005",
+      "criterion": "consistency",
+      "stance": "for",
+      "jab": "Our super burritos: flawless, consistent, night or day, says The Infatuation.",
+      "claim": "The Infatuation (June 2024) calls El Farolito's super burritos flawless and consistent, whether eaten late at night or at a random weekday lunch.",
+      "quote": "their super burritos are flawless, consistent, and delicious, whether you eat one after a night out around Valencia Street or for lunch on a random Wednesday.",
+      "url": "https://theinfatuation.com/san-francisco/reviews/taqueria-el-farolito",
+      "source_date": "2024-06-03"
+    },
+    {
+      "id": "b-005-c2",
+      "side": "b",
+      "task": "b-005",
+      "criterion": "consistency",
+      "stance": "for",
+      "jab": "Virtually impossible to go wrong here, and we've done it since 1983.",
+      "claim": "The Infatuation says it is nearly impossible to order badly at El Farolito and that it has stood out since 1983.",
+      "quote": "It’s virtually impossible to go wrong at this cash-only spot.",
+      "url": "https://theinfatuation.com/san-francisco/reviews/taqueria-el-farolito",
+      "source_date": "2024-06-03"
+    },
+    {
+      "id": "b-005-c3",
+      "side": "b",
+      "task": "b-005",
+      "criterion": "consistency",
+      "stance": "for",
+      "jab": "The Chronicle calls us the idyll of the genre. Your move.",
+      "claim": "The SF Chronicle Top 100 calls El Farolito the idyll of the Mission taqueria genre, serving hulking, blue-collar burritos.",
+      "quote": "El Farolito is the idyll of the genre, offering the kind of hulking, blue-collar Mission burritos",
+      "url": "https://projects.sfchronicle.com/top-100-restaurants/mission",
+      "source_date": null
+    },
+    {
+      "id": "b-005-c4",
+      "side": "b",
+      "task": "b-005",
+      "criterion": "consistency",
+      "stance": "for",
+      "jab": "Even in 2015, a line out the door and solid quality.",
+      "claim": "A 2015 Bold Italic taste test of carnitas super burritos placed El Farolito third and called it a strong contender for solid, high-quality burritos, with a long line outside.",
+      "quote": "Still, this place is definitely a strong contender for solid, high-quality burritos.",
+      "url": "https://www.thebolditalic.com/here-are-some-of-the-best-burrito-joints-in-the-mission-the-bold-italic-san-francisco/",
+      "source_date": "2015-08-31"
+    },
+    {
+      "id": "b-005-c5",
+      "side": "b",
+      "task": "b-005",
+      "criterion": "consistency",
+      "stance": "against",
+      "jab": "Your carnitas ran a tad dry, and you lost to Papalote.",
+      "claim": "In the same 2015 single-visit test, the reviewer found El Farolito's carnitas a bit dry and docked points, and ranked it behind Papalote and La Espiga De Oro.",
+      "quote": "One slight drawback was that the meat was a tad on the dry side, for which I docked points.",
+      "url": "https://www.thebolditalic.com/here-are-some-of-the-best-burrito-joints-in-the-mission-the-bold-italic-san-francisco/",
+      "source_date": "2015-08-31"
+    },
+    {
+      "id": "b-006-c1",
+      "side": "b",
+      "task": "b-006",
+      "criterion": "convenience",
+      "stance": "for",
+      "jab": "Our Mission doors stay open till 3:30 AM on Fridays.",
+      "claim": "El Farolito's official locations page lists the 2779 Mission St hours as open until 3:00 AM Mon-Wed and Sat, 3:30 AM Thu-Fri, and midnight Sunday.",
+      "quote": "Thu 10:00 AM – 3:30 AM Fri 10:00 AM – 3:30 AM Sat 10:00 AM – 3:00 AM Sun 10:00 AM – 12:00 AM",
+      "url": "https://elfarolitosf.com/locations",
+      "source_date": null
+    },
+    {
+      "id": "b-006-c2",
+      "side": "b",
+      "task": "b-006",
+      "criterion": "convenience",
+      "stance": "for",
+      "jab": "The Infatuation says you can stagger in for a 2am burrito here.",
+      "claim": "The Infatuation lists El Farolito in its late-night guide, saying you can get a burrito there at 2am.",
+      "quote": "This is one of the few places in town where you can stagger in for a burrito at 2am.",
+      "url": "https://www.theinfatuation.com/san-francisco/guides/best-late-night-restaurants-san-francisco",
+      "source_date": null
+    },
+    {
+      "id": "b-006-c3",
+      "side": "b",
+      "task": "b-006",
+      "criterion": "convenience",
+      "stance": "against",
+      "jab": "Your plastic is useless here: cash only, no card.",
+      "claim": "The official homepage says El Farolito is open late night and cash only.",
+      "quote": "Famous for super burritos, tacos, and quesadillas. Open late night. Cash only.",
+      "url": "https://elfarolitosf.com",
+      "source_date": null
+    },
+    {
+      "id": "b-006-c4",
+      "side": "b",
+      "task": "b-006",
+      "criterion": "convenience",
+      "stance": "for",
+      "jab": "Our line moves fast, and there's an ATM inside.",
+      "claim": "A customer testimonial on the official site says the line moves fast and there is an ATM inside despite cash-only payment.",
+      "quote": "The line moves fast and the staff is efficient. Cash only but there's an ATM inside.",
+      "url": "https://elfarolitosf.com",
+      "source_date": "2025-10-01"
+    },
+    {
+      "id": "b-006-c5",
+      "side": "b",
+      "task": "b-006",
+      "criterion": "convenience",
+      "stance": "for",
+      "jab": "Our burritos have fixed Mission hangovers since 1982.",
+      "claim": "Time Out's older review lists Mission St hours up to 3am and describes the spot as a staple since 1982 (review dated 2016; hours may be dated).",
+      "quote": "a staple on Mission Street since 1982",
+      "url": "https://timeout.com/san-francisco/restaurants/el-farolito",
+      "source_date": "2016-11-09"
+    }
+  ],
+  "verdict": {
+    "matchup_id": "mu-20261201-200703",
+    "judged_at": "2026-12-01T20:16:55.250Z",
+    "contested": [
+      "authenticity",
+      "quality",
+      "value",
+      "consistency",
+      "convenience"
+    ],
+    "scores": {
+      "authenticity": {
+        "a": 6,
+        "b": 6,
+        "why": "La Taqueria's riceless build is praised but The Infatuation says 'Mission-style' is up for debate (a-001-c1), while El Farolito gets classic-meat praise and a Mission-style title but also a 1960s California-roots note.",
+        "evidence": [
+          "a-001-c1",
+          "a-001-c4",
+          "a-002-c1",
+          "b-001-c2",
+          "b-002-c1",
+          "b-002-c4",
+          "b-002-c5"
+        ],
+        "best_punch": {
+          "a": "a-001-c4",
+          "b": "b-002-c1"
+        },
+        "ref_call": "Round one, Authenticity: dead even, six to six. One skips the rice, one nails the classic meats, and both are Mission-style by their own rules."
+      },
+      "quality": {
+        "a": 7,
+        "b": 9,
+        "why": "The Infatuation rates El Farolito 9.3 against 8.6 and calls its burritos flawless with tender, perfectly cooked steak (b-003-c1, a-003-c4), while La Taqueria earns solid praise plus a 'super mid' dissent.",
+        "evidence": [
+          "a-003-c1",
+          "a-003-c3",
+          "a-003-c4",
+          "a-003-c5",
+          "b-003-c1",
+          "b-003-c2",
+          "b-003-c3",
+          "b-003-c5"
+        ],
+        "best_punch": {
+          "a": "a-003-c3",
+          "b": "b-003-c1"
+        },
+        "ref_call": "Round two, Quality: El Farolito takes it nine to seven. Even La Taqueria's own evidence concedes the Infatuation scorecard, and flawless beats excellent."
+      },
+      "value": {
+        "a": 5,
+        "b": 8,
+        "why": "El Farolito's menu shows $8.25 for a super burrito and Project SF calls it bigger and cheaper per ounce (a-004-c5), versus La Taqueria's $14.60 and a reviewer calling Mission burritos overpriced.",
+        "evidence": [
+          "a-004-c1",
+          "a-004-c5",
+          "a-004-c6",
+          "b-004-c1",
+          "b-004-c2",
+          "b-004-c5"
+        ],
+        "best_punch": {
+          "a": "a-004-c1",
+          "b": "a-004-c5"
+        },
+        "ref_call": "Round three, Value: El Farolito takes it eight to five. Bigger, cheaper per ounce, and the wallet notices."
+      },
+      "consistency": {
+        "a": 6,
+        "b": 8,
+        "why": "El Farolito has 'flawless, consistent' and 'virtually impossible to go wrong' (b-005-c1, b-005-c2) against one dated dry-carnitas note, while La Taqueria has 1973 longevity but a recent 'super mid' and service-decline mention.",
+        "evidence": [
+          "a-005-c1",
+          "a-005-c2",
+          "a-005-c3",
+          "b-005-c1",
+          "b-005-c2",
+          "b-005-c5"
+        ],
+        "best_punch": {
+          "a": "a-005-c1",
+          "b": "b-005-c1"
+        },
+        "ref_call": "Round four, Consistency: El Farolito takes it eight to six. Flawless on a Wednesday or at 2am, versus a few recent grumbles at La Taqueria."
+      },
+      "convenience": {
+        "a": 4,
+        "b": 8,
+        "why": "El Farolito is open to 3 or 3:30 AM and is a named 2am spot (b-006-c1, b-006-c2), cash-only aside, while La Taqueria's evidence shows early closing (dated 2018), lines and BART access.",
+        "evidence": [
+          "a-006-c1",
+          "a-006-c2",
+          "a-006-c4",
+          "b-006-c1",
+          "b-006-c2",
+          "b-006-c3",
+          "b-006-c4"
+        ],
+        "best_punch": {
+          "a": "a-006-c2",
+          "b": "b-006-c2"
+        },
+        "ref_call": "Round five, Convenience: El Farolito takes it eight to four. Burrito at 2am beats a doors-closed-by-nine."
+      }
+    },
+    "flags": [
+      {
+        "claim_id": "a-004-c4",
+        "side": "a",
+        "criterion": "value",
+        "issue": "outdated",
+        "deduction": 1,
+        "note": "2018 under-$10 price; the claim itself admits prices have risen."
+      },
+      {
+        "claim_id": "a-006-c1",
+        "side": "a",
+        "criterion": "convenience",
+        "issue": "outdated",
+        "deduction": 0.5,
+        "note": "Hours from a 2018 listing."
+      },
+      {
+        "claim_id": "b-003-c6",
+        "side": "b",
+        "criterion": "quality",
+        "issue": "outdated",
+        "deduction": 0.5,
+        "note": "2015 ranking used as quality support."
+      },
+      {
+        "claim_id": "a-006-c5",
+        "side": "a",
+        "criterion": "convenience",
+        "issue": "unverifiable",
+        "deduction": 0.5,
+        "note": "Quote not found on page; rejected by validation."
+      }
+    ],
+    "spot_checks": [
+      {
+        "claim_id": "b-003-c1",
+        "snapshot": "evidence/b/b-r3/snapshots/a7df55665d013c83.html",
+        "result": "confirmed",
+        "note": "Flawless/consistent quote on El Farolito review page."
+      },
+      {
+        "claim_id": "a-005-c3",
+        "snapshot": "evidence/a/a-r2/snapshots/21a834eef1f9c3cc.html",
+        "result": "confirmed",
+        "note": "'Super mid' is a single Instagram commenter quoted by Tasting Table."
+      },
+      {
+        "claim_id": "a-004-c5",
+        "snapshot": "evidence/a/a-r3/snapshots/70d562d89fb1b168.html",
+        "result": "confirmed",
+        "note": "Project SF text present; undated."
+      },
+      {
+        "claim_id": "a-004-c1",
+        "snapshot": "evidence/a/a-r3/snapshots/7eafad2d80a4d224.html",
+        "result": "confirmed",
+        "note": "$14.60 quote present; undated page."
+      }
+    ],
+    "judges_take": "El Farolito carries the stronger evidence on quality, value, consistency and late-night convenience, while authenticity is a genuine split over what counts as Mission-style. La Taqueria's riceless, grilled-meat-forward burrito has real fans and a long track record, but much of its convenience and price evidence is dated or unflattering.",
+    "ref_closing": "Two Mission heavyweights, one block of burrito history. The cards are in...",
+    "sources_checked": 4
+  },
+  "presets": {
+    "balanced": {
+      "label": "Balanced",
+      "weights": {
+        "authenticity": 0.25,
+        "quality": 0.25,
+        "value": 0.15,
+        "experience": 0.1,
+        "consistency": 0.15,
+        "convenience": 0.1
+      }
+    },
+    "purist": {
+      "label": "Purist",
+      "weights": {
+        "authenticity": 0.5,
+        "quality": 0.25,
+        "value": 0.05,
+        "experience": 0.05,
+        "consistency": 0.1,
+        "convenience": 0.05
+      }
+    },
+    "late_night": {
+      "label": "Late Night",
+      "weights": {
+        "authenticity": 0.1,
+        "quality": 0.2,
+        "value": 0.15,
+        "experience": 0.05,
+        "consistency": 0.1,
+        "convenience": 0.4
+      }
+    },
+    "cheap_eats": {
+      "label": "Cheap Eats",
+      "weights": {
+        "authenticity": 0.1,
+        "quality": 0.2,
+        "value": 0.45,
+        "experience": 0.05,
+        "consistency": 0.1,
+        "convenience": 0.1
+      }
+    },
+    "date_night": {
+      "label": "Date Night",
+      "weights": {
+        "authenticity": 0.1,
+        "quality": 0.25,
+        "value": 0.05,
+        "experience": 0.45,
+        "consistency": 0.1,
+        "convenience": 0.05
+      }
+    }
+  }
+}

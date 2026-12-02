@@ -1,0 +1,18 @@
+{
+  "name": "glb",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "dependencies": {
+    "@gltf-transform/cli": "^4.1.1",
+    "fbx2gltf": "^0.9.7-p1",
+    "three": "^0.170.0"
+  }
+}

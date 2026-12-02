@@ -1,0 +1,13 @@
+{
+  "_note": "Standard restaurant profile: the same questions for every restaurant, one per rubric criterion. Researched once per restaurant, stored on its restaurant disk (profiles/<rev>/), reused by every fight while fresh. Bump `version` when the questions change: older profiles then count as stale.",
+  "version": 1,
+  "max_age_days": 30,
+  "questions": [
+    { "n": 101, "criterion": "authenticity", "question": "How do food writers describe {restaurant}'s cooking: which tradition or region it draws on, its techniques and ingredients, and how faithfully it represents that tradition?" },
+    { "n": 102, "criterion": "quality", "question": "What do critics and food writers say about the quality of the food at {restaurant}, especially its signature dishes?" },
+    { "n": 103, "criterion": "value", "question": "What do {restaurant}'s key dishes cost, and how do writers judge what you get for the price (portions, quality for the money)?" },
+    { "n": 104, "criterion": "experience", "question": "What is it like to eat at {restaurant}: the room and atmosphere, the service, and typical waits?" },
+    { "n": 105, "criterion": "consistency", "question": "Is {restaurant} reliably good over time? What do repeat reviews, long-running coverage and recent reports say about consistency?" },
+    { "n": 106, "criterion": "convenience", "question": "How easy is {restaurant} to get to and eat at: current hours (including late night), location and transit, reservations or takeout, and lines?" }
+  ]
+}

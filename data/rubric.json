@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "criteria": [
+    {
+      "key": "authenticity",
+      "name": "Authenticity",
+      "headline": true,
+      "measures": "How true the food is to the cuisine's roots: regional specificity, traditional technique, real ingredients, dishes you'd find where the cuisine comes from",
+      "typical_evidence": "Menu (regional dishes, house-made items), interviews/press about the cooking, food writers & community voices from that cuisine"
+    },
+    {
+      "key": "quality",
+      "name": "Food quality",
+      "measures": "How good it is by consensus",
+      "typical_evidence": "Critics' write-ups, recurring praise/complaints in public discussions"
+    },
+    {
+      "key": "value",
+      "name": "Value",
+      "measures": "What you get for the price",
+      "typical_evidence": "Menu prices, portion mentions"
+    },
+    {
+      "key": "experience",
+      "name": "Experience",
+      "measures": "Atmosphere, service, wait",
+      "typical_evidence": "Press, public discussions"
+    },
+    {
+      "key": "consistency",
+      "name": "Consistency",
+      "measures": "Good every time?",
+      "typical_evidence": "Change over time in coverage, \"gone downhill\" mentions"
+    },
+    {
+      "key": "convenience",
+      "name": "Convenience",
+      "measures": "Hours, late night, location, lines",
+      "typical_evidence": "Official site/listing, transit"
+    }
+  ],
+  "guardrail": "Judge the food and craft — dishes, technique, ingredients, regional specificity — never the ethnicity, nationality or identity of owners, cooks or staff. Prefer sources from the cuisine's own community.",
+  "presets": {
+    "balanced":   { "label": "Balanced",   "weights": { "authenticity": 0.25, "quality": 0.25, "value": 0.15, "experience": 0.10, "consistency": 0.15, "convenience": 0.10 } }
+  }
+}

@@ -1,0 +1,147 @@
+/**
+ * Server-side reads of matchup disks (S3 API via the Archil SDK; the disk is the source of truth — spec §3).
+ * Disk credentials (ARCHIL_API_KEY) never leave this module; the browser only sees MatchupView JSON.
+ */
+import { archil, getJson, getText } from "../../../src/lib/archil.js";
+import { listFights, type FightEntry } from "../../../src/registry/registry.js";
+import type { Disk } from "disk";
+import { decide } from "../lib/decide";
+import type { Claim, Criterion, MatchupEvent, MatchupStatus, MatchupSummary, MatchupView, Preset, Side, Verdict } from "../lib/types";
+
+// The index lives on the registry disk (sff-registry: fights/<id>.json), shared by the CLI and every web server.
+export async function readIndex(): Promise<FightEntry[]> {
+  return listFights();
+}
+
+// ---- disk reads, cached briefly (live matchups ~1 s, judged ones longer) ----
+const disks = new Map<string, Disk>();
+async function getDisk(id: string) {
+  if (!/^dsk-[0-9a-f]+$/.test(id)) throw new Error("bad disk id");
+  let d = disks.get(id);
+  if (!d) disks.set(id, (d = await archil().disks.get(id)));
+  return d;
+}
+
+const cache = new Map<string, { at: number; view: Promise<MatchupView> }>();
+
+export async function getMatchup(diskId: string): Promise<MatchupView> {
+  const hit = cache.get(diskId);
+  if (hit) {
+    const view = await hit.view.catch(() => null);
+    // Long cache only once the latest run has finished: verdict.json lands a few seconds before the verdict
+    // checkpoint and run_finished, and caching that gap left a page stuck on "Verdict · in progress".
+    const ttl = view?.finished ? 60_000 : 1_000; // 1 min: rubric.json can change after a fight (npm run reweigh)
+    if (view && Date.now() - hit.at < ttl) return view;
+  }
+  const view = loadMatchup(diskId);
+  cache.set(diskId, { at: Date.now(), view });
+  view.catch(() => cache.delete(diskId));
+  return view;
+}
+
+type RawMatchup = { id: string; category: string; restaurant_a: string; restaurant_b: string; created_at: string };
+type RawRubric = { criteria: Criterion[]; presets: Record<string, Preset> };
+type RawClaim = Omit<Claim, "source"> & { validation?: string; task?: string };
+
+async function loadMatchup(diskId: string): Promise<MatchupView> {
+  const disk = await getDisk(diskId);
+  const [m, rubric, verdict, registry, eventsText, listing] = await Promise.all([
+    getJson<RawMatchup>(disk, "matchup.json"),
+    getJson<RawRubric>(disk, "rubric.json"),
+    getJson<Verdict>(disk, "verdict.json"),
+    getJson<{ claims: RawClaim[] }>(disk, "claims/index.json"),
+    getText(disk, "log/events.jsonl"),
+    disk.listObjects("", { recursive: true }),
+  ]);
+  if (!m) throw new Error("not a matchup disk");
+  const events = (eventsText ?? "")
+    .split("\n")
+    .filter(Boolean)
+    .flatMap((l) => {
+      try {
+        return [JSON.parse(l) as MatchupEvent];
+      } catch {
+        return [];
+      }
+    })
+    .sort((x, y) => x.ts.localeCompare(y.ts));
+
+  const files = listing.objects
+    .filter((o) => !o.key.endsWith("/") && !/snapshots\/|^log\/agents\/|^tasks\/locks\//.test(o.key))
+    .map((o) => ({ key: o.key, size: o.size }));
+
+  // Claims: while live, read the per-task claim files directly; once compiled, use the registry (has validation).
+  let raw: RawClaim[] = registry?.claims ?? [];
+  if (!registry) raw = (await Promise.all(files.filter((f) => f.key.endsWith(".claims.json")).map((f) => getJson<RawClaim[] | { claims: RawClaim[] }>(disk, f.key)))).flatMap((x) => (Array.isArray(x) ? x : (x?.claims ?? [])));
+  const claims: Claim[] = raw
+    .filter((c) => !c.validation || c.validation === "valid")
+    .map((c) => ({ id: c.id, side: c.side, criterion: c.criterion, stance: c.stance, jab: c.jab, claim: c.claim, quote: c.quote, url: c.url, source: host(c.url), source_date: c.source_date ?? null }));
+
+  const taskKeys = files.filter((f) => /^tasks\/[ab]-\d+\.json$/.test(f.key));
+  const tasks = (await Promise.all(taskKeys.map((f) => getJson<{ id: string; side: Side; criterion: string; question: string }>(disk, f.key)))).flatMap((t) => (t ? [{ id: t.id, side: t.side, criterion: t.criterion, question: t.question }] : []));
+
+  const lastStart = events.findLastIndex((e) => e.type === "run_started");
+  const finished = events.slice(lastStart + 1).some((e) => e.type === "run_finished");
+  // Product decision: one shared card — Balanced — plus each viewer's own Custom weights.
+  // Older disks also carry Purist/Late Night/Cheap Eats/Date Night; they aren't shown.
+  const all = rubric?.presets ?? {};
+  const presets = all.balanced ? { balanced: all.balanced } : Object.fromEntries(Object.entries(all).slice(0, 1));
+  const status = deriveStatus(events, verdict);
+  const balanced = verdict ? decide(verdict, (presets.balanced ?? Object.values(presets)[0])?.weights ?? {}) : null;
+  return {
+    disk: diskId,
+    id: m.id,
+    a: m.restaurant_a,
+    b: m.restaurant_b,
+    category: m.category,
+    created_at: m.created_at,
+    status,
+    winner: balanced?.winner,
+    score: balanced ? { a: balanced.a, b: balanced.b } : undefined,
+    criteria: rubric?.criteria ?? [],
+    presets,
+    verdict,
+    claims,
+    events,
+    files,
+    tasks: tasks.sort((x, y) => x.id.localeCompare(y.id)),
+    finished,
+    fetched_at: new Date().toISOString(),
+  };
+}
+
+function deriveStatus(events: MatchupEvent[], verdict: Verdict | null): MatchupStatus {
+  if (verdict) return "judged";
+  const has = (t: string) => events.some((e) => e.type === t);
+  const last = events.at(-1);
+  if (last?.type === "run_finished" || last?.type === "error") return "failed";
+  if (has("judge_started")) return "judging";
+  if (has("case_written") || has("rebuttal_written")) return "arguing";
+  if (has("planned")) return "researching";
+  if (has("run_started")) return "planning";
+  return "queued";
+}
+
+function host(u: string) {
+  try {
+    return new URL(u).hostname.replace(/^www\./, "");
+  } catch {
+    return "";
+  }
+}
+
+export async function listMatchups(): Promise<MatchupSummary[]> {
+  const idx = await readIndex();
+  const views = await Promise.all(
+    idx.map(async (e) => {
+      try {
+        const v = await getMatchup(e.disk);
+        const { disk, id, a, b, category, created_at, status, winner, score } = v;
+        return [{ disk, id, a, b, category, created_at, status, winner, score, featured: e.featured }];
+      } catch {
+        return [];
+      }
+    }),
+  );
+  return views.flat();
+}

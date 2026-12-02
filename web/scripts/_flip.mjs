@@ -1,0 +1,28 @@
+import { chromium } from "playwright";
+const [disk, preset] = process.argv.slice(2);
+const b = await chromium.launch({ args: ["--use-angle=metal", "--enable-gpu", "--ignore-gpu-blocklist"] });
+const p = await (await b.newContext({ viewport: { width: 1440, height: 900 } })).newPage();
+p.on("pageerror", (e) => console.log("pageerror", e.message));
+await p.goto(`http://localhost:3100/m/${disk}`, { waitUntil: "networkidle" });
+await p.waitForSelector('section[data-phase="intro"]', { timeout: 120000 });
+await p.waitForTimeout(1500);
+await p.getByRole("button", { name: "Skip to decision" }).click();
+await p.waitForSelector('section[data-phase="decision"]', { timeout: 120000 });
+await p.waitForTimeout(1500);
+await p.evaluate(() => {
+  const el = document.querySelector("section[data-phase]");
+  window.__log = []; const t0 = performance.now();
+  const rec = () => { for (const s of ["a", "b"]) { const v = el.getAttribute(`data-cue-${s}`); const last = window.__log.filter((x) => x.s === s).at(-1); if (!last || last.v !== v) window.__log.push({ s, v, ph: el.dataset.phase, t: Math.round(performance.now() - t0) }); } };
+  rec(); new MutationObserver(rec).observe(el, { attributes: true });
+});
+await p.getByRole("radio", { name: new RegExp(preset) }).click();
+await p.waitForTimeout(800);
+console.log("phase after click:", await p.getAttribute("section[data-phase]", "data-phase"));
+await p.screenshot({ path: "screenshots/flip-mid.png" });
+await p.waitForSelector('section[data-phase="decision"]', { timeout: 30000 });
+await p.waitForTimeout(1500);
+const log = await p.evaluate(() => window.__log);
+console.log(log.map((x) => `${x.t}ms ${x.s}:${x.v.split("#")[0]}`).join("  |  "));
+console.log("knockouts after click:", log.filter((x) => x.t > 0 && x.v.startsWith("knockout")).length);
+await p.screenshot({ path: "screenshots/flip-final.png" });
+await b.close();

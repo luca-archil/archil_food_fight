@@ -1,0 +1,20 @@
+import { existsSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+
+// Secrets live in the repo-root .env (git-ignored, never NEXT_PUBLIC_*): server-side only.
+const rootEnv = fileURLToPath(new URL("../.env", import.meta.url));
+if (existsSync(rootEnv)) process.loadEnvFile(rootEnv);
+
+/** @type {import('next').NextConfig} */
+export default {
+  reactStrictMode: true,
+  devIndicators: false,
+  // The orchestrator code (../src: Archil SDK helpers, verdict math) is shared with the CLI.
+  experimental: { externalDir: true },
+  serverExternalPackages: ["disk"],
+  webpack(config) {
+    // ../src uses NodeNext-style "./x.js" imports of .ts files
+    config.resolve.extensionAlias = { ".js": [".ts", ".tsx", ".js"] };
+    return config;
+  },
+};

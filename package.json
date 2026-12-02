@@ -1,0 +1,29 @@
+{
+  "name": "sf-food-fights",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.19.0"
+  },
+  "scripts": {
+    "smoke": "tsx --env-file-if-exists=.env scripts/m0-smoke.ts",
+    "typecheck": "tsc --noEmit",
+    "m1": "tsx --env-file-if-exists=.env scripts/m1-research.ts",
+    "inventory": "tsx --env-file-if-exists=.env scripts/inventory.ts",
+    "new-matchup": "tsx --env-file-if-exists=.env scripts/new-matchup.ts",
+    "judge": "tsx --env-file-if-exists=.env scripts/judge.ts",
+    "export-fight": "tsx --env-file-if-exists=.env scripts/export-fight.ts",
+    "matchup": "tsx --env-file-if-exists=.env scripts/matchup.ts",
+    "registry": "tsx --env-file-if-exists=.env scripts/registry.ts",
+    "profile-test": "tsx --env-file-if-exists=.env scripts/profile-test.ts",
+    "reweigh": "tsx --env-file-if-exists=.env scripts/reweigh.ts"
+  },
+  "dependencies": {
+    "disk": "1.12.1"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.3",
+    "tsx": "4.23.15",
+    "typescript": "5.9.3"
+  }
+}

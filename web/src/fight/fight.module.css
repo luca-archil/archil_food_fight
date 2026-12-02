@@ -1,0 +1,242 @@
+/* Fight HUD — "Arena" theme (design-system/sf-food-fights-arena/MASTER.md): glass panels over the 3D scene,
+   hairline borders, corner glows, Barlow Condensed display, ≥13px text, 44px touch targets. */
+.page {
+  position: relative;
+  height: clamp(460px, 74vh, 820px);
+  overflow: hidden;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  isolation: isolate;
+}
+.fullscreen { height: 100dvh; border: 0; border-radius: 0; }
+.attract { height: 100%; border: 0; border-radius: 0; }
+.stage { position: absolute; inset: 0; }
+
+.glass {
+  background: var(--glass);
+  backdrop-filter: blur(14px) saturate(1.2);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  border: 1px solid var(--line-strong);
+}
+
+/* ---- fight bill (top) ---- */
+.bill {
+  position: absolute;
+  top: calc(env(safe-area-inset-top, 0px) + 14px);
+  left: 14px;
+  right: 14px;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 10px;
+  pointer-events: none;
+}
+.corner {
+  composes: glass;
+  display: flex;
+  flex-direction: column;
+  padding: 8px 14px 9px;
+  border-radius: 12px;
+  min-width: 0;
+}
+.red { box-shadow: inset 3px 0 0 var(--red), 0 0 28px rgba(239, 68, 68, 0.18); }
+.blue { text-align: right; box-shadow: inset -3px 0 0 var(--blue), 0 0 28px rgba(59, 130, 246, 0.18); }
+.cornerTag { font: 600 13px/1.2 var(--font-text); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.fighter { font: 800 clamp(22px, 3.2vw, 38px) / 0.95 var(--font-display); text-transform: uppercase; overflow-wrap: anywhere; }
+.red .fighter { color: #fecaca; }
+.blue .fighter { color: #bfdbfe; }
+.billCompact .cornerTag { display: none; }
+.billCompact .corner { padding: 6px 12px; }
+.billCompact .fighter { font-size: clamp(20px, 2.4vw, 28px); }
+.vs { font: 800 clamp(18px, 2.4vw, 28px) / 1 var(--font-display); color: var(--gold); text-transform: uppercase; letter-spacing: 0.06em; }
+
+.loading {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  font: 700 20px var(--font-display);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.play {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  min-height: 56px;
+  padding: 0 28px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--gold);
+  color: #0b0a0d;
+  font: 800 22px var(--font-display);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  box-shadow: 0 0 40px rgba(234, 179, 8, 0.35);
+  transition: transform 160ms ease-out, box-shadow 160ms ease-out;
+}
+.play:hover { transform: scale(1.03); box-shadow: 0 0 56px rgba(234, 179, 8, 0.5); }
+
+/* ---- round card ---- */
+.roundCard {
+  composes: glass;
+  position: absolute;
+  top: 24%;
+  left: 50%;
+  translate: -50% 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 10px 26px 12px;
+  border-radius: 14px;
+  animation: drop 320ms cubic-bezier(0.34, 1.4, 0.64, 1) both;
+  pointer-events: none;
+}
+.roundCard span { font: 600 13px var(--font-text); letter-spacing: 0.18em; text-transform: uppercase; color: var(--gold-text); }
+.roundCard strong { font: 800 clamp(28px, 4vw, 46px) / 1 var(--font-display); text-transform: uppercase; }
+
+/* ---- speech bubbles (anchored above heads via drei <Html>) ---- */
+.bubble {
+  composes: glass;
+  position: absolute;
+  bottom: 0;
+  margin: 0;
+  width: max-content;
+  max-width: min(300px, 44vw);
+  padding: 10px 14px 9px;
+  border-radius: 14px;
+  color: var(--text);
+  font: 500 16px/1.4 var(--font-text);
+  animation: pop 260ms cubic-bezier(0.34, 1.4, 0.64, 1) both;
+}
+.bubbleA { left: -28px; border-color: rgba(239, 68, 68, 0.55); box-shadow: 0 0 24px rgba(239, 68, 68, 0.25); transform-origin: 28px 100%; }
+.bubbleB { right: -28px; border-color: rgba(59, 130, 246, 0.55); box-shadow: 0 0 24px rgba(59, 130, 246, 0.25); transform-origin: calc(100% - 28px) 100%; }
+.bubble::after {
+  content: "";
+  position: absolute;
+  bottom: -7px;
+  width: 12px;
+  height: 12px;
+  background: rgb(22, 22, 28);
+  border-right: inherit;
+  border-bottom: inherit;
+  rotate: 45deg;
+}
+.bubbleA::after { left: 20px; }
+.bubbleB::after { right: 20px; }
+.bubbleRef { left: 0; translate: -50% 0; max-width: min(520px, 52vw); border-color: rgba(234, 179, 8, 0.55); box-shadow: 0 0 28px rgba(234, 179, 8, 0.2); transform-origin: 50% 100%; }
+.bubbleRef::after { left: calc(50% - 6px); }
+.refTag {
+  display: inline-block;
+  margin-bottom: 4px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--gold);
+  color: #0b0a0d;
+  font: 800 13px/1.4 var(--font-display);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.bubble blockquote { margin: 0; }
+.bubble figcaption { margin-top: 4px; font: 600 13px var(--font-text); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+
+/* ---- decision ---- */
+.decision {
+  composes: glass;
+  position: absolute;
+  top: calc(env(safe-area-inset-top, 0px) + 100px);
+  left: 50%;
+  translate: -50% 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 10px 28px 14px;
+  border-radius: 16px;
+  border-color: rgba(234, 179, 8, 0.6);
+  box-shadow: 0 0 48px rgba(234, 179, 8, 0.22);
+  text-align: center;
+  animation: drop 380ms cubic-bezier(0.34, 1.4, 0.64, 1) both;
+  pointer-events: none;
+  max-width: calc(100% - 28px);
+}
+.decisionTag { font: 600 13px var(--font-text); letter-spacing: 0.2em; text-transform: uppercase; color: var(--gold-text); }
+.decision strong { font: 800 clamp(36px, 5.5vw, 64px) / 0.95 var(--font-display); text-transform: uppercase; }
+.decisionScore { font: 500 15px var(--font-text); color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.redText { color: var(--red-text); }
+.blueText { color: var(--blue-text); }
+
+/* ---- footer: scorecard + controls ---- */
+.footer {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 14px);
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 10px;
+  align-items: end;
+}
+.card {
+  composes: glass;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-radius: 12px;
+  overflow: hidden;
+}
+.cell { display: flex; flex-direction: column; gap: 2px; padding: 7px 12px; border-left: 1px solid var(--line); min-width: 0; transition: background 200ms ease-out; }
+.cell:first-child { border-left: 0; }
+.cell.live { background: rgba(234, 179, 8, 0.16); box-shadow: inset 0 -2px 0 var(--gold); }
+.cellName { font: 600 13px/1.2 var(--font-text); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.short { display: none; }
+.cellScore { font: 800 22px/1 var(--font-display); font-variant-numeric: tabular-nums; }
+.controls { display: flex; gap: 8px; }
+.replay, .ghost {
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 999px;
+  font: 800 16px var(--font-display);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background 160ms ease-out, border-color 160ms ease-out, transform 160ms ease-out;
+}
+.replay { background: var(--gold); color: #0b0a0d; border: 0; }
+.replay:hover { background: var(--gold-text); }
+.replay:active, .ghost:active { transform: scale(0.97); }
+.replay:disabled { opacity: 0.5; cursor: default; }
+.ghost { composes: glass; color: var(--text); }
+.ghost:hover { border-color: var(--text); }
+
+@keyframes drop { from { opacity: 0; transform: translateY(-12px) scale(0.97); } to { opacity: 1; transform: none; } }
+@keyframes pop { from { opacity: 0; transform: scale(0.88) translateY(6px); } to { opacity: 1; transform: none; } }
+
+/* ---- phone ---- */
+@media (max-width: 640px) {
+  .page:not(.fullscreen):not(.attract) { height: min(88svh, 760px); }
+  .bill { gap: 6px; left: 10px; right: 10px; }
+  .corner { padding: 6px 10px 7px; }
+  .footer { grid-template-columns: 1fr; left: 10px; right: 10px; }
+  .controls > * { flex: 1; }
+  .cell { padding: 6px 7px; }
+  .full { display: none; }
+  .short { display: inline; }
+  .roundCard { top: 18%; }
+  .decision { top: calc(env(safe-area-inset-top, 0px) + 88px); width: calc(100% - 20px); padding: 8px 14px 10px; }
+  .decision strong { font-size: 40px; }
+  .bubble { font-size: 15px; max-width: 62vw; padding: 8px 10px 7px; }
+  .bubbleRef { max-width: 82vw; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .roundCard, .decision, .bubble { animation: none; }
+}

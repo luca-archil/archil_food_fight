@@ -1,0 +1,117 @@
+{
+  "source": "M2 matchup on dsk-000000000018e529",
+  "a": "La Taqueria",
+  "b": "El Farolito",
+  "criteria": {
+    "authenticity": "Authenticity",
+    "quality": "Food quality",
+    "value": "Value",
+    "consistency": "Consistency",
+    "convenience": "Convenience"
+  },
+  "verdict": {
+    "contested": [
+      "authenticity",
+      "quality",
+      "value",
+      "consistency",
+      "convenience"
+    ],
+    "scores": {
+      "authenticity": {
+        "a": 6,
+        "b": 6,
+        "ref_call": "Round one, Authenticity: dead even, six to six. One skips the rice, one nails the classic meats, and both are Mission-style by their own rules.",
+        "best_punch": {
+          "a": {
+            "id": "a-001-c4",
+            "jab": "Flour tortilla, beans, grilled meat, dorado crisp: we skip the rice.",
+            "source": "tastingtable.com"
+          },
+          "b": {
+            "id": "b-002-c1",
+            "jab": "Our carne asada, carnitas and al pastor? Tender and well-spiced, says Infatuation.",
+            "source": "theinfatuation.com"
+          }
+        }
+      },
+      "quality": {
+        "a": 7,
+        "b": 9,
+        "ref_call": "Round two, Quality: El Farolito takes it nine to seven. Even La Taqueria's own evidence concedes the Infatuation scorecard, and flawless beats excellent.",
+        "best_punch": {
+          "a": {
+            "id": "a-003-c3",
+            "jab": "Tasting Table: no rice cushion, so our grilled meat headlines.",
+            "source": "tastingtable.com"
+          },
+          "b": {
+            "id": "b-003-c1",
+            "jab": "Our super burritos? The Infatuation says flawless, consistent, delicious.",
+            "source": "theinfatuation.com"
+          }
+        }
+      },
+      "value": {
+        "a": 5,
+        "b": 8,
+        "ref_call": "Round three, Value: El Farolito takes it eight to five. Bigger, cheaper per ounce, and the wallet notices.",
+        "best_punch": {
+          "a": {
+            "id": "a-004-c1",
+            "jab": "$14.60 and the best burrito in San Francisco. Worth every dollar.",
+            "source": "alikhaneats.com"
+          },
+          "b": {
+            "id": "a-004-c5",
+            "jab": "Even Project SF calls El Farolito bigger and the better value than you.",
+            "source": "projectsf.com"
+          }
+        }
+      },
+      "consistency": {
+        "a": 6,
+        "b": 8,
+        "ref_call": "Round four, Consistency: El Farolito takes it eight to six. Flawless on a Wednesday or at 2am, versus a few recent grumbles at La Taqueria.",
+        "best_punch": {
+          "a": {
+            "id": "a-005-c1",
+            "jab": "Since 1973, still excellent. Your burrito's got no such track record.",
+            "source": "theinfatuation.com"
+          },
+          "b": {
+            "id": "b-005-c1",
+            "jab": "Our super burritos: flawless, consistent, night or day, says The Infatuation.",
+            "source": "theinfatuation.com"
+          }
+        }
+      },
+      "convenience": {
+        "a": 4,
+        "b": 8,
+        "ref_call": "Round five, Convenience: El Farolito takes it eight to four. Burrito at 2am beats a doors-closed-by-nine.",
+        "best_punch": {
+          "a": {
+            "id": "a-006-c2",
+            "jab": "Our spot sits at 24th St BART — no car needed.",
+            "source": "timeout.com"
+          },
+          "b": {
+            "id": "b-006-c2",
+            "jab": "The Infatuation says you can stagger in for a 2am burrito here.",
+            "source": "theinfatuation.com"
+          }
+        }
+      }
+    },
+    "ref_closing": "Two Mission heavyweights, one block of burrito history. The cards are in..."
+  },
+  "weights": {
+    "authenticity": 0.25,
+    "quality": 0.25,
+    "value": 0.15,
+    "experience": 0.1,
+    "consistency": 0.15,
+    "convenience": 0.1
+  }
+}

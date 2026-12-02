@@ -1,0 +1,10 @@
+{
+  "_note": "Placeholders until the curated list is final. Names and categories only — no restaurant facts.",
+  "categories": [
+    { "category": "Mission burrito", "restaurants": ["TBD-1", "TBD-2", "TBD-3", "TBD-4"] },
+    { "category": "Dim sum", "restaurants": ["TBD-1", "TBD-2", "TBD-3", "TBD-4"] },
+    { "category": "Pizza", "restaurants": ["TBD-1", "TBD-2", "TBD-3", "TBD-4"] },
+    { "category": "Ramen", "restaurants": ["TBD-1", "TBD-2", "TBD-3", "TBD-4"] },
+    { "category": "Sourdough bakery", "restaurants": ["TBD-1", "TBD-2", "TBD-3", "TBD-4"] }
+  ]
+}

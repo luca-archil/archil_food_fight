@@ -1,0 +1,38 @@
+import Link from "next/link";
+import styles from "./site.module.css";
+
+export function SiteHeader() {
+  return (
+    <header className={styles.nav}>
+      <div className={`wrap ${styles.navInner}`}>
+        <Link href="/" className={styles.logo} aria-label="SF Food Fights home">
+          <span className={styles.logoMark} aria-hidden>
+            <i className={styles.dotRed} />
+            <i className={styles.dotBlue} />
+          </span>
+          <span className="display">SF Food Fights</span>
+        </Link>
+        <nav className={styles.navLinks} aria-label="Main">
+          <Link href="/#fights">Fights</Link>
+          <Link href="/#how">How it works</Link>
+          <Link href="/#start" className={styles.navCta}>
+            Start a fight
+          </Link>
+        </nav>
+      </div>
+    </header>
+  );
+}
+
+export function SiteFooter() {
+  return (
+    <footer className={styles.siteFooter}>
+      <div className="wrap">
+        <p>
+          Verdicts are the agents&rsquo; read of public, cited sources &mdash; a fun argument, not objective truth. Every fight lives on its
+          own <a href="https://archil.com" target="_blank" rel="noopener noreferrer">Archil</a> disk.
+        </p>
+      </div>
+    </footer>
+  );
+}

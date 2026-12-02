@@ -1,0 +1,559 @@
+<title>Fight Replay</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a fight night poster, playful but fair (design-system/sf-food-fights/MASTER.md, ui-ux-pro-max)
+   IDEA a boxing fight replay where every punch is a verified claim, and a lime referee announces the judge's cards
+   PICTURE the ring: two burrito boxers trade punches; the ref reads each round, holds both wrists, raises the winner
+   COLOUR poster paper + ink, red corner #DC2626, blue corner #2563EB, gold belt; ring band stays dark
+   TYPE Barlow Condensed 800 display + Barlow text
+   LAYOUT laptop: title band, full-width ring, receipt beside scorecard + fight card; phone: stacked, sticky controls */
+:root{color-scheme:light dark;--paper:light-dark(#FFF7ED,#16110E);--ink:light-dark(#14110F,#FFF7ED);--soft:light-dark(#5b524b,#cbbfb3);--card:light-dark(#FFFFFF,#221B17);--red:light-dark(#DC2626,#EF4444);--blue:light-dark(#2563EB,#3B82F6);--gold:light-dark(#A16207,#EAB308);--ring:#1C1A1F}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin-inline:auto}
+.disp{font-family:"Barlow Condensed",Impact,sans-serif;font-weight:800;line-height:1;letter-spacing:-.01em}
+header .top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.mark{display:inline-flex;align-items:center;gap:8px;font:800 20px/1 "Barlow Condensed",sans-serif;border:3px solid var(--ink);padding:6px 10px;box-shadow:4px 4px 0 var(--ink);background:var(--card)}
+.mark i{width:12px;height:12px;background:var(--gold);display:inline-block}
+.cat{font-weight:600;color:var(--soft)}
+h1{font-size:clamp(40px,7.5vw,88px);margin:0;text-transform:uppercase}
+h1 .a{color:var(--red)}h1 .b{color:var(--blue)}h1 .vs{font-size:.45em;vertical-align:.45em;padding-inline:.25em;color:var(--ink)}
+.sub{margin:10px 0 0;font-size:17px;max-width:62ch}
+.ringband{background:var(--ring);color:#fff;border-block:3px solid var(--ink);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.stage{position:relative;max-width:1240px;margin-inline:auto;height:clamp(300px,44vw,470px)}
+.stage svg{position:absolute;inset:0;width:100%;height:100%}
+.bubble{position:absolute;top:14px;max-width:min(58%,460px);background:#fff;color:#14110F;border:3px solid #14110F;box-shadow:6px 6px 0 var(--c,#DC2626);padding:12px 16px;font:800 clamp(20px,2.6vw,30px)/1.08 "Barlow Condensed",sans-serif;z-index:3}
+.bubble.a{left:2%;--c:#DC2626}.bubble.b{right:2%;--c:#2563EB}
+.bubble.ref{left:50%;translate:-50% 0;max-width:min(76%,620px);--c:#EAB308;font-size:clamp(19px,2.3vw,27px)}
+.bubble small{display:block;font:600 13px/1.3 Barlow,sans-serif;color:#5b524b;margin-bottom:4px}
+.bubble .foul{display:inline-block;background:#14110F;color:#EAB308;font:800 13px/1 Barlow,sans-serif;padding:3px 6px;margin-left:6px;letter-spacing:.04em}
+.plate{position:absolute;bottom:12px;display:flex;align-items:center;gap:10px;font:800 clamp(15px,1.8vw,20px)/1 "Barlow Condensed",sans-serif;text-transform:uppercase;z-index:2}
+.plate.a{left:2%}.plate.b{right:2%;flex-direction:row-reverse}
+.plate b{background:var(--c);color:#fff;border:2px solid #fff;padding:6px 9px}
+.plate.a b{--c:#DC2626}.plate.b b{--c:#2563EB}
+.plate span{font:700 15px/1.2 Barlow,sans-serif;color:#14110F;background:#fff;border:2px solid #14110F;padding:4px 8px;text-transform:none;white-space:nowrap}
+.roundcard{position:absolute;inset:0;display:grid;place-items:center;z-index:5;pointer-events:none}
+.roundcard div{background:#EAB308;color:#14110F;border:3px solid #14110F;box-shadow:8px 8px 0 #000;padding:14px 26px;text-align:center;transform:rotate(-3deg)}
+.roundcard strong{display:block;font:800 clamp(40px,6vw,72px)/.95 "Barlow Condensed",sans-serif}
+.roundcard em{font:700 clamp(18px,2.2vw,26px)/1 "Barlow Condensed",sans-serif;font-style:normal;text-transform:uppercase}
+.controls{position:sticky;bottom:0;z-index:10;background:var(--paper);border-bottom:3px solid var(--ink);padding-block:10px calc(10px + env(safe-area-inset-bottom,0px))}
+.controls .wrap,.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.btn{min-width:44px;min-height:44px;display:inline-grid;place-items:center;border:3px solid var(--ink);background:var(--card);color:var(--ink);box-shadow:3px 3px 0 var(--ink);cursor:pointer;font:700 15px Barlow,sans-serif;padding:0 12px;transition:transform .15s ease-out,box-shadow .15s ease-out}
+.btn:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--ink)}
+.btn:active{transform:translate(3px,3px);box-shadow:0 0 0 var(--ink)}
+.btn:focus-visible,.punch:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.btn.play{background:#EAB308;color:#14110F}
+.btn svg{width:20px;height:20px;fill:currentColor}
+.btn[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.count{margin-left:auto;font-weight:600;color:var(--soft);white-space:nowrap}
+.main{display:grid;gap:28px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.main{grid-template-columns:minmax(0,5fr) minmax(0,6fr);align-items:start}.sticky{position:sticky;top:16px}}
+h2{font-size:clamp(28px,3.6vw,40px);margin:0 0 12px;text-transform:uppercase}
+.panel{background:var(--card);border:3px solid var(--ink);box-shadow:6px 6px 0 var(--c,var(--ink));padding:20px}
+.panel .who{display:flex;justify-content:space-between;gap:12px;align-items:baseline;flex-wrap:wrap;font:800 22px/1 "Barlow Condensed",sans-serif;text-transform:uppercase}
+.panel .who em{font:600 14px Barlow,sans-serif;font-style:normal;color:var(--soft);text-transform:none}
+.panel p{margin:12px 0 0}
+.panel blockquote{margin:14px 0 0;padding:10px 0 10px 14px;border-left:6px solid var(--c,var(--red));font-size:17px;font-style:italic}
+.src{margin-top:14px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;font-size:15px}
+.src a{color:var(--ink);font-weight:700;overflow-wrap:anywhere}
+.ok{display:inline-flex;gap:6px;align-items:center;font-weight:700;background:color-mix(in srgb,var(--gold) 22%,transparent);padding:3px 8px;border:2px solid var(--gold)}
+.ok svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:3}
+.warn{margin-top:12px;border:2px dashed var(--ink);padding:8px 10px;font-weight:600}
+.own{margin-top:10px;font-size:15px;font-weight:600}
+.cards{display:grid;gap:10px;margin-top:14px}
+.mini{border:2px solid var(--ink);padding:8px 10px;font-size:15px}
+.mini b{display:block;font:800 15px/1.2 "Barlow Condensed",sans-serif;text-transform:uppercase}
+.score{margin-bottom:28px}
+.srow{display:grid;grid-template-columns:minmax(0,1fr) 3.2em 3.2em;gap:8px;align-items:center;padding:8px 0;border-bottom:2px solid var(--ink)}
+.srow.head{font:800 15px/1 "Barlow Condensed",sans-serif;text-transform:uppercase}
+.srow .n{font:800 26px/1 "Barlow Condensed",sans-serif;text-align:center;font-variant-numeric:tabular-nums}
+.srow .n.win{background:var(--c);color:#fff}
+.srow .ca{--c:var(--red)}.srow .cb{--c:var(--blue)}
+.srow.total{border-bottom:0}
+.presets{margin-top:14px}
+.decision{margin-top:12px;font:800 clamp(22px,3vw,30px)/1.1 "Barlow Condensed",sans-serif;text-transform:uppercase}
+.flips{margin-top:6px;font-weight:600}
+.round h3{font:800 20px/1 "Barlow Condensed",sans-serif;text-transform:uppercase;margin:18px 0 8px;display:flex;justify-content:space-between;gap:10px}
+.round h3 span{font:600 15px Barlow,sans-serif;text-transform:none;color:var(--soft)}
+.punches{display:grid;gap:8px}
+.punch{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:start;text-align:left;width:100%;background:var(--card);color:var(--ink);border:2px solid var(--ink);padding:10px 12px;cursor:pointer;font:500 16px/1.35 Barlow,sans-serif;transition:transform .15s ease-out}
+.punch:hover{transform:translateX(3px)}
+.punch .dot{width:14px;height:14px;margin-top:4px;border:2px solid var(--ink)}
+.punch.a .dot{background:var(--red)}.punch.b .dot{background:var(--blue)}
+.punch.ref .dot{background:#EAB308;border-radius:50%}
+.punch .tag{font:800 12px/1 Barlow,sans-serif;background:var(--ink);color:var(--paper);padding:3px 5px;margin-top:3px}
+.punch[aria-current=true]{box-shadow:4px 4px 0 var(--ink);border-width:3px;font-weight:700}
+.note{color:var(--soft);font-size:14px;margin-top:20px}
+@media(max-width:600px){.count{margin-left:0;width:100%;order:-1}.bubble{max-width:72%;font-size:20px}.bubble.ref{max-width:92%;font-size:18px}.plate span{font-size:13px;padding:3px 6px}}
+@media(prefers-reduced-motion:reduce){.btn,.punch{transition:none}}
+</style>
+
+<header class="band"><div class="wrap">
+  <div class="top"><span class="mark"><i></i>SF FOOD FIGHTS</span><span class="cat" id="cat"></span></div>
+  <h1 class="disp"><span class="a" id="nameA"></span><span class="vs">vs</span><span class="b" id="nameB"></span></h1>
+  <p class="sub" id="sub"></p>
+</div></header>
+
+<section class="ringband" aria-label="Fight replay">
+  <div class="stage" id="stage">
+    <div class="bubble a" id="bubble" aria-live="polite"><small id="bubbleWho"></small><span id="bubbleText"></span></div>
+    <div class="roundcard" id="roundcard" hidden><div><strong id="rcNum"></strong><em id="rcName"></em></div></div>
+    <svg viewBox="0 0 1000 440" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <defs>
+        <radialGradient id="spot" cx="50%" cy="0%" r="75%"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+        <linearGradient id="foil" x1="0" x2="1"><stop offset="0" stop-color="#8d939b"/><stop offset=".35" stop-color="#eef1f4"/><stop offset=".6" stop-color="#b9bfc6"/><stop offset="1" stop-color="#7d838b"/></linearGradient>
+        <radialGradient id="lime" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#b6e36a"/><stop offset="1" stop-color="#4f8f23"/></radialGradient>
+        <pattern id="stripes" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="6" height="12" fill="#14110F"/><rect x="6" width="6" height="12" fill="#f5f1ea"/></pattern>
+        <g id="burrito">
+          <ellipse cx="0" cy="172" rx="70" ry="12" fill="#000" opacity=".35"/>
+          <rect x="-34" y="138" width="22" height="30" fill="#14110F"/><rect x="12" y="138" width="22" height="30" fill="#14110F"/>
+          <rect x="-40" y="160" width="32" height="12" rx="4" fill="#fff"/><rect x="10" y="160" width="32" height="12" rx="4" fill="#fff"/>
+          <rect x="-58" y="-20" width="116" height="168" rx="52" fill="url(#foil)" stroke="#14110F" stroke-width="4"/>
+          <path d="M-58 40 Q0 58 58 40" fill="none" stroke="#6f757c" stroke-width="3" opacity=".6"/>
+          <path d="M-58 90 Q0 104 58 90" fill="none" stroke="#6f757c" stroke-width="3" opacity=".5"/>
+          <path d="M-56 30 C-60 -60 60 -60 56 30 Q0 44 -56 30Z" fill="#E8C07D" stroke="#14110F" stroke-width="4"/>
+          <circle cx="-26" cy="-34" r="7" fill="#6b3b22"/><circle cx="14" cy="-42" r="6" fill="#4d9b3a"/><circle cx="30" cy="-28" r="6" fill="#d2361f"/><circle cx="-6" cy="-46" r="5" fill="#6b3b22"/>
+          <circle cx="-20" cy="2" r="11" fill="#fff" stroke="#14110F" stroke-width="3"/><circle cx="20" cy="2" r="11" fill="#fff" stroke="#14110F" stroke-width="3"/>
+          <circle cx="-16" cy="4" r="5" fill="#14110F"/><circle cx="24" cy="4" r="5" fill="#14110F"/>
+          <path d="M-34 -14 L-8 -8 M34 -14 L8 -8" stroke="#14110F" stroke-width="5" stroke-linecap="round"/>
+          <path d="M-12 22 Q0 28 12 22" fill="none" stroke="#14110F" stroke-width="4" stroke-linecap="round"/>
+        </g>
+        <g id="star"><polygon points="0,-46 12,-14 46,-18 18,4 30,38 0,18 -30,38 -18,4 -46,-18 -12,-14" fill="#EAB308" stroke="#14110F" stroke-width="4"/></g>
+      </defs>
+      <rect width="1000" height="440" fill="url(#spot)"/>
+      <polygon points="40,330 960,330 1000,440 0,440" fill="#E9E2D4" stroke="#14110F" stroke-width="4"/>
+      <rect x="28" y="150" width="18" height="190" fill="#DC2626" stroke="#14110F" stroke-width="3"/>
+      <rect x="954" y="150" width="18" height="190" fill="#2563EB" stroke="#14110F" stroke-width="3"/>
+      <g stroke-width="6"><line x1="46" y1="180" x2="954" y2="180" stroke="#DC2626"/><line x1="46" y1="230" x2="954" y2="230" stroke="#f5f1ea"/><line x1="46" y1="280" x2="954" y2="280" stroke="#2563EB"/></g>
+      <g id="ref" opacity="0">
+        <g transform="translate(500 170)">
+          <ellipse cx="0" cy="172" rx="44" ry="9" fill="#000" opacity=".35"/>
+          <rect x="-20" y="88" width="15" height="66" fill="#14110F"/><rect x="5" y="88" width="15" height="66" fill="#14110F"/>
+          <rect x="-26" y="152" width="24" height="12" rx="4" fill="#14110F"/><rect x="2" y="152" width="24" height="12" rx="4" fill="#14110F"/>
+          <rect x="-28" y="24" width="56" height="70" rx="8" fill="url(#stripes)" stroke="#14110F" stroke-width="4"/>
+          <path d="M-10 26 L0 34 L10 26 L10 40 L0 34 L-10 40Z" fill="#14110F"/>
+          <circle cx="0" cy="-6" r="36" fill="url(#lime)" stroke="#14110F" stroke-width="4"/>
+          <path d="M0 -42 q8 -12 20 -10 q-6 10 -20 10" fill="#4f8f23" stroke="#14110F" stroke-width="3"/>
+          <circle cx="-12" cy="-10" r="8" fill="#fff" stroke="#14110F" stroke-width="3"/><circle cx="12" cy="-10" r="8" fill="#fff" stroke="#14110F" stroke-width="3"/>
+          <circle cx="-11" cy="-9" r="3.5" fill="#14110F"/><circle cx="13" cy="-9" r="3.5" fill="#14110F"/>
+          <circle cx="0" cy="10" r="6" fill="#EAB308" stroke="#14110F" stroke-width="3"/>
+        </g>
+        <line id="refArmA" x1="474" y1="200" x2="462" y2="262" stroke="#14110F" stroke-width="10" stroke-linecap="round"/>
+        <line id="refArmB" x1="526" y1="200" x2="538" y2="262" stroke="#14110F" stroke-width="10" stroke-linecap="round"/>
+      </g>
+      <g id="fA" transform="translate(330 170)"><g class="pos">
+        <g class="body"><use href="#burrito"/><rect x="-58" y="-24" width="116" height="12" fill="#DC2626" stroke="#14110F" stroke-width="3"/></g>
+        <g class="back"><circle cx="-62" cy="64" r="22" fill="#DC2626" stroke="#14110F" stroke-width="4"/></g>
+        <g class="arm"><rect x="40" y="52" width="40" height="16" fill="#E8C07D" stroke="#14110F" stroke-width="3"/><circle cx="84" cy="60" r="24" fill="#DC2626" stroke="#14110F" stroke-width="4"/></g>
+        <use class="hit" href="#star" x="0" y="-8" opacity="0"/>
+      </g></g>
+      <g id="fB" transform="translate(670 170)"><g class="pos"><g transform="scale(-1 1)">
+        <g class="body"><use href="#burrito"/><rect x="-58" y="-24" width="116" height="12" fill="#2563EB" stroke="#14110F" stroke-width="3"/></g>
+        <g class="back"><circle cx="-62" cy="64" r="22" fill="#2563EB" stroke="#14110F" stroke-width="4"/></g>
+        <g class="arm"><rect x="40" y="52" width="40" height="16" fill="#E8C07D" stroke="#14110F" stroke-width="3"/><circle cx="84" cy="60" r="24" fill="#2563EB" stroke="#14110F" stroke-width="4"/></g>
+        <use class="hit" href="#star" x="0" y="-8" opacity="0"/>
+      </g></g></g>
+      <g id="confetti"></g>
+    </svg>
+    <div class="plate a"><b id="plateA"></b><span id="tallyA"></span></div>
+    <div class="plate b"><b id="plateB"></b><span id="tallyB"></span></div>
+  </div>
+</section>
+
+<nav class="controls band" aria-label="Replay controls"><div class="wrap">
+  <button class="btn" id="prev" aria-label="Previous"><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button>
+  <button class="btn play" id="play" aria-label="Pause replay"><svg viewBox="0 0 24 24" id="playIcon"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></button>
+  <button class="btn" id="next" aria-label="Next"><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button>
+  <span class="row" id="chips"></span>
+  <span class="count" id="count"></span>
+</div></nav>
+
+<main class="band"><div class="wrap main">
+  <section aria-labelledby="rh" class="sticky">
+    <h2 class="disp" id="rh">The receipt</h2>
+    <article class="panel" id="panel"></article>
+    <p class="note" id="note"></p>
+  </section>
+  <div>
+    <section aria-labelledby="sh" class="score" id="scoreSec">
+      <h2 class="disp" id="sh">Judge's scorecard</h2>
+      <div class="panel" id="scorecard"></div>
+    </section>
+    <section aria-labelledby="fh">
+      <h2 class="disp" id="fh">Fight card</h2>
+      <div id="card"></div>
+    </section>
+  </div>
+</div></main>
+
+<script type="application/json" id="data">{"disk":"dsk-000000000018e529","a":"La Taqueria","b":"El Farolito","category":"Mission burrito","criteria":[{"key":"authenticity","name":"Authenticity"},{"key":"quality","name":"Food quality"},{"key":"value","name":"Value"},{"key":"consistency","name":"Consistency"},{"key":"convenience","name":"Convenience"}],"claims":[{"id":"a-001-c1","side":"a","task":"a-001","criterion":"authenticity","stance":"against","jab":"Even The Infatuation says your 'Mission-style' is up for debate.","claim":"The Infatuation says La Taqueria has served riceless burritos since 1973 and calls it debatable whether they are Mission-style, but excellent.","quote":"This Mission taqueria has been serving riceless burritos since opening in 1973. Are they Mission-style? It's up for debate, but we will say that they're excellent.","url":"https://www.theinfatuation.com/san-francisco/reviews/la-taqueria","source_date":"2025-02-20"},{"id":"a-001-c2","side":"a","task":"a-001","criterion":"authenticity","stance":"for","jab":"Our carne asada is the best meat here, per The Infatuation.","claim":"The Infatuation names carne asada the best meat and says dorado style means the burrito is crisped on the plancha.","quote":"The carne asada is the best meat here, and you should get it in a super burrito.","url":"https://www.theinfatuation.com/san-francisco/reviews/la-taqueria","source_date":"2025-02-20"},{"id":"a-001-c3","side":"a","task":"a-001","criterion":"authenticity","stance":"for","jab":"No rice filler: our meat and beans get the spotlight.","claim":"Without rice, the meat, pinto beans, guacamole and cheese show off, according to The Infatuation.","quote":"Without rice, the meat, pinto beans, guacamole, and cheese really get to show off, which makes for fantastic (if a little messy) last few bites.","url":"https://www.theinfatuation.com/san-francisco/reviews/la-taqueria","source_date":"2025-02-20"},{"id":"a-001-c4","side":"a","task":"a-001","criterion":"authenticity","stance":"for","jab":"Flour tortilla, beans, grilled meat, dorado crisp: we skip the rice.","claim":"Tasting Table describes Mission-style burritos with pinto or refried beans, salsa and proteins in large flour tortillas, with many ordered dorado style (grilled crisp), and no rice.","quote":"Instead of rice, pinto or refried beans , salsa, and proteins are packed into large flour tortillas. Many customers order their burritos \"dorado style,\" which means the tortilla is grilled","url":"https://www.tastingtable.com/2309084/best-burrito-california-la-taqueria-mission-style/","source_date":"2026-11-15"},{"id":"a-001-c5","side":"a","task":"a-001","criterion":"authenticity","stance":"against","jab":"Most burritos pack rice. Yours skips it, so much for classic.","claim":"Tasting Table notes that most burritos are packed with rice, so La Taqueria's no-rice version departs from the usual formula.","quote":"Most burritos are packed with rice, but at one restaurant in San Francisco, customers are treated to a heartier version.","url":"https://www.tastingtable.com/2309084/best-burrito-california-la-taqueria-mission-style/","source_date":"2026-11-15"},{"id":"a-002-c1","side":"a","task":"a-002","criterion":"authenticity","stance":"for","jab":"Our carne asada is the best meat here, says The Infatuation.","claim":"The Infatuation names carne asada the best meat at La Taqueria and notes a free green salsa on every table, with red salsa or blistered serranos available on request.","quote":"The carne asada is the best meat here, and you should get it in a super burrito. Then pair it with the free green salsa on every table","url":"https://www.theinfatuation.com/san-francisco/reviews/la-taqueria","source_date":"2025-02-20"},{"id":"a-002-c2","side":"a","task":"a-002","criterion":"authenticity","stance":"against","jab":"Even The Infatuation says your 'Mission-style' is up for debate.","claim":"The Infatuation says La Taqueria's riceless burritos, served since 1973, are excellent, but whether they count as Mission-style is debated.","quote":"Are they Mission-style? It's up for debate, but we will say that they're excellent.","url":"https://www.theinfatuation.com/san-francisco/reviews/la-taqueria","source_date":"2025-02-20"},{"id":"a-002-c3","side":"a","task":"a-002","criterion":"authenticity","stance":"against","jab":"Your tacos are 'a category of their own', not CDMX-style.","claim":"SF Standard, with a Mexico City taco fan, set La Taqueria's tacos apart from the simple CDMX-style meat-cilantro-onion taco, calling them overstuffed and a category of their own.","quote":"or even the delicious, overstuffed little beasts at La Taqueria (which are essentially a category of their own).","url":"https://sfstandard.com/2026/07/21/best-tacos-san-francisco/","source_date":"2026-07-21"},{"id":"a-002-c4","side":"a","task":"a-002","criterion":"authenticity","stance":"for","jab":"Our dorado style gets crisped on the plancha. Your move.","claim":"The Infatuation lists a dorado-style option, crisped on the plancha, and ways to dial up the heat, showing a customizable, griddle-based menu.","quote":"you can get your burrito dorado style (crisped on the plancha)","url":"https://www.theinfatuation.com/san-francisco/reviews/la-taqueria","source_date":"2025-02-20"},{"id":"a-003-c1","side":"a","task":"a-003","criterion":"quality","stance":"for","jab":"Our riceless burrito? The Infatuation says excellent, every filling shines.","claim":"The Infatuation calls La Taqueria's riceless burritos excellent, with meat, beans, guacamole and cheese showcased.","quote":"Are they Mission-style? It's up for debate, but we will say that they're excellent. Without rice, the meat, pinto beans, guacamole, and cheese really get to show off","url":"https://www.theinfatuation.com/san-francisco/reviews/la-taqueria","source_date":"2025-02-20"},{"id":"a-003-c2","side":"a","task":"a-003","criterion":"quality","stance":"for","jab":"Our carne asada is the best meat here, says The Infatuation.","claim":"The Infatuation names carne asada the best meat and suggests a super burrito, optionally dorado style for a meltier result.","quote":"The carne asada is the best meat here, and you should get it in a super burrito.","url":"https://www.theinfatuation.com/san-francisco/reviews/la-taqueria","source_date":"2025-02-20"},{"id":"a-003-c3","side":"a","task":"a-003","criterion":"quality","stance":"for","jab":"Tasting Table: no rice cushion, so our grilled meat headlines.","claim":"Tasting Table says the rice-free build lets grilled meat take center stage and the fillings are perfectly cooked.","quote":"Each bite offers the ideal combination of perfectly cooked meat and fillings, and without extra rice to cushion the middle, the taste of grilled meat can take center stage.","url":"https://www.tastingtable.com/2309084/best-burrito-california-la-taqueria-mission-style/","source_date":"2026-11-15"},{"id":"a-003-c4","side":"a","task":"a-003","criterion":"quality","stance":"against","jab":"Your 8.6 trails El Farolito's 9.3 on The Infatuation.","claim":"The Infatuation rates La Taqueria 8.6 while rating Taqueria El Farolito 9.3 and saying it makes the best burritos in SF.","quote":"El Farolito in the Mission makes the best burritos in San Francisco.","url":"https://www.theinfatuation.com/san-francisco/reviews/la-taqueria","source_date":"2025-02-20"},{"id":"a-003-c5","side":"a","task":"a-003","criterion":"quality","stance":"against","jab":"One diner calls your burritos 'super mid'. Messy finish too!","claim":"Tasting Table notes at least one dissenting visitor calling the burritos mid, plus messy final bites.","quote":"\"Their burritos are super mid to me,\" wrote one commenter on Instagram .","url":"https://www.tastingtable.com/2309084/best-burrito-california-la-taqueria-mission-style/","source_date":"2026-11-15"},{"id":"a-004-c1","side":"a","task":"a-004","criterion":"value","stance":"for","jab":"$14.60 and the best burrito in San Francisco. Worth every dollar.","claim":"Ali Khan Eats paid $14.60 for La Taqueria's carne asada and chorizo burrito, dorado style, and still named it the best burrito in San Francisco, even though it was the priciest of those he tried.","quote":"And that is after I forked over the $14.60 for this piece of burrito legend . Yeah, the most expensive one of the lot was indeed my favorite.","url":"https://alikhaneats.com/best-burrito-in-san-francisco/","source_date":null},{"id":"a-004-c2","side":"a","task":"a-004","criterion":"value","stance":"for","jab":"No rice filler. Ours is filling and you'll actually finish it.","claim":"Ali Khan says La Taqueria's riceless burrito is lighter than the rice-filled Mission competition and filling on its own, so you stand a good chance of finishing it.","quote":"Compared to the other burritos, La Taqueria's is far lighter due to the lack of rice. It also means one stands a good chance of finishing it.","url":"https://alikhaneats.com/best-burrito-in-san-francisco/","source_date":null},{"id":"a-004-c3","side":"a","task":"a-004","criterion":"value","stance":"for","jab":"The Infatuation says get our carne asada in a super burrito.","claim":"The Infatuation (Feb 2025) recommends getting La Taqueria's carne asada, its best meat, in a super burrito, and gives the riceless burrito an 8.6 rating and a Cheap Eats tag.","quote":"The carne asada is the best meat here, and you should get it in a super burrito.","url":"https://www.theinfatuation.com/san-francisco/reviews/la-taqueria","source_date":"2025-02-20"},{"id":"a-004-c4","side":"a","task":"a-004","criterion":"value","stance":"for","jab":"Time Out called ours a giant foil-wrapped burrito, and it's still king.","claim":"Time Out's older review described La Taqueria's burrito as a giant for under $10, so prices have clearly risen since then.","quote":"For under $10, this no-frills joint will serve you a giant foil-wrapped version filled with beans, cheese, salsa and meats","url":"https://timeout.com/san-francisco/restaurants/la-taqueria","source_date":"2018-01-04"},{"id":"a-004-c5","side":"a","task":"a-004","criterion":"value","stance":"against","jab":"Even Project SF calls El Farolito bigger and the better value than you.","claim":"A Project SF guide says El Farolito's super burrito is bigger, cheaper per ounce and the better value, in contrast to La Taqueria's riceless burrito.","quote":"Its super burrito has rice, and it is bigger, cheaper per ounce and open until three in the morning.","url":"https://projectsf.com/guides/best-burrito-san-francisco/","source_date":null},{"id":"a-004-c6","side":"a","task":"a-004","criterion":"value","stance":"against","jab":"You need a $20 bill for a burrito. Pricey, La Taqueria.","claim":"Ali Khan Eats says burritos in the Mission, La Taqueria's included, are overpriced and that you should bring a $20 bill.","quote":"burritos in the Mission district of San Francisco are dare I say . . overpriced.","url":"https://alikhaneats.com/best-burrito-in-san-francisco/","source_date":null},{"id":"a-005-c1","side":"a","task":"a-005","criterion":"consistency","stance":"for","jab":"Since 1973, still excellent. Your burrito's got no such track record.","claim":"The Infatuation (Feb 2025) calls La Taqueria's riceless burritos excellent and says it has served them since 1973, with an ongoing stop worth making.","quote":"This Mission taqueria has been serving riceless burritos since opening in 1973. Are they Mission-style? It's up for debate, but we will say that they're excellent.","url":"https://www.theinfatuation.com/san-francisco/reviews/la-taqueria","source_date":"2025-02-20"},{"id":"a-005-c2","side":"a","task":"a-005","criterion":"consistency","stance":"for","jab":"Dozens of imitators, and we're still the giant. Time Out said so.","claim":"Time Out (2018) called La Taqueria an undisputed favorite among Mission-style burrito spots, still a giant amid dozens of imitators.","quote":"Home of the original Mission-style burrito, still a giant in a neighborhood now filled with dozens of imitators.","url":"https://www.timeout.com/san-francisco/restaurants/la-taqueria","source_date":"2018-01-04"},{"id":"a-005-c3","side":"a","task":"a-005","criterion":"consistency","stance":"against","jab":"Even fans say you've slipped: 'super mid' and declining service.","claim":"Tasting Table (Nov 2026) reports fans praise the burritos, but notes a commenter calling them mid and longtime visitors noting a service decline.","quote":"Not every customer has been pleased recently with the California haunt, however. \"Their burritos are super mid to me,\" wrote one commenter on Instagram .","url":"https://www.tastingtable.com/2309084/best-burrito-california-la-taqueria-mission-style/","source_date":"2026-11-15"},{"id":"a-005-c4","side":"a","task":"a-005","criterion":"consistency","stance":"against","jab":"Messy last bites, and The Infatuation rates El Farolito higher.","claim":"The Infatuation says the burrito is messy at the end and that dorado style is optional, as-is often being satisfying enough; it rates El Farolito higher (9.3 vs 8.6).","quote":"which makes for fantastic (if a little messy) last few bites.","url":"https://www.theinfatuation.com/san-francisco/reviews/la-taqueria","source_date":"2025-02-20"},{"id":"a-006-c1","side":"a","task":"a-006","criterion":"convenience","stance":"against","jab":"Our doors close by 8:45 — you're no late-night burrito run.","claim":"Time Out lists La Taqueria's hours as Tues-Sat 11am-8:45pm and Sun 11am-7:45pm, at 2889 Mission St near 24th St BART (listing dated 2018).","quote":"Opening hours: Tues-Sat 11am-8:45pm, Sun 11am-7:45pm","url":"https://www.timeout.com/san-francisco/restaurants/la-taqueria","source_date":"2018-01-04"},{"id":"a-006-c2","side":"a","task":"a-006","criterion":"convenience","stance":"for","jab":"Our spot sits at 24th St BART — no car needed.","claim":"Time Out notes the Mission location is served by BART at 24th St Mission and several bus lines.","quote":"Transport: BART to 24th St Mission/bus 12, 14, 48, 49, 67","url":"https://www.timeout.com/san-francisco/restaurants/la-taqueria","source_date":"2018-01-04"},{"id":"a-006-c3","side":"a","task":"a-006","criterion":"convenience","stance":"against","jab":"No reservations, no credit cards? Bring cash to your burrito fight.","claim":"The SF Chronicle's 2017 Top 100 listing said no reservations or credit cards were accepted, with Tue-Sat 11-9 and Sunday until 8 pm.","quote":"Open Tuesday-Saturday 11 a.m.- 9 p.m; 8 p.m. on Sunday. Beer. No reservations or credit cards accepted.","url":"https://projects.sfchronicle.com/2017/top-100-restaurants/la-taqueria","source_date":"2017-01-01"},{"id":"a-006-c4","side":"a","task":"a-006","criterion":"convenience","stance":"against","jab":"Lines around the block? Your burrito must be worth the wait.","claim":"Square's profile says lines have stretched around the block as the restaurant grew, and the line has persisted.","quote":"As the business grew, so did the lines, stretching around the block.","url":"https://squareup.com/us/en/the-bottom-line/selling-anywhere/miguel-jara-la-taqueria","source_date":null},{"id":"b-001-c1","side":"b","task":"b-001","criterion":"authenticity","stance":"for","jab":"Our carne asada, carnitas, al pastor: tender, well-spiced. The Infatuation agrees.","claim":"The Infatuation's review credits El Farolito's carne asada, carnitas and al pastor as tender and well-spiced, and calls its super burritos consistent.","quote":"all thanks to their tender, well-spiced carne asada, carnitas, and al pastor. That, plus the fact that their super burritos are flawless, consistent, and delicious","url":"https://www.theinfatuation.com/san-francisco/reviews/taqueria-el-farolito","source_date":"2024-06-03"},{"id":"b-001-c2","side":"b","task":"b-001","criterion":"authenticity","stance":"for","jab":"Mission-style burrito? The Infatuation says ours is the best in SF.","claim":"The Infatuation titles its El Farolito review as naming it the best Mission-style burrito in SF, and picks the carne asada super burrito as the best of the meats.","quote":"El Farolito's Mission-style burrito is the best in SF","url":"https://www.theinfatuation.com/san-francisco/reviews/taqueria-el-farolito","source_date":"2024-06-03"},{"id":"b-001-c3","side":"b","task":"b-001","criterion":"authenticity","stance":"for","jab":"Our carne asada rivals the marinated pork. Rare, said Tasting Table.","claim":"Tasting Table's Jonathan Kauffman said the Mission/24th St shop is one of the oldest taquerias in town and its carne asada is as flavorful as the marinated pork, with a balanced super burrito.","quote":"the rare shop where the carne asada is as flavorful as the marinated pork, and where the cooks stuff a super burrito with the right balance of sour cream, cheese and guacamole","url":"https://www.tastingtable.com/698445/9209/","source_date":"2012-06-25"},{"id":"b-001-c4","side":"b","task":"b-001","criterion":"authenticity","stance":"for","jab":"Number one burrito in the city, per The Infatuation. Crispy al pastor!","claim":"The Infatuation's best-burrito guide ranks El Farolito #1 (9.3), praising crispy al pastor and tender carne asada in a super burrito with sour cream, guacamole and cheese.","quote":"El Farolito's crispy al pastor and tender carne asada await. Choose one of these meats in super burrito form.","url":"https://theinfatuation.com/san-francisco/guides/best-burrito-san-francisco","source_date":"2025-08-05"},{"id":"b-001-c5","side":"b","task":"b-001","criterion":"authenticity","stance":"against","jab":"Praise for your sour cream and guac, but tortilla, rice, beans? Silence.","claim":"The Infatuation describes the El Farolito burrito mainly by meat and the sour cream/guacamole/cheese fillings; it says nothing about tortilla steaming or griddling, or rice and bean style.","quote":"stuffed with a wonderful mix of sour cream, guacamole, and cheese.","url":"https://theinfatuation.com/san-francisco/guides/best-burrito-san-francisco","source_date":"2025-08-05"},{"id":"b-002-c1","side":"b","task":"b-002","criterion":"authenticity","stance":"for","jab":"Our carne asada, carnitas and al pastor? Tender and well-spiced, says Infatuation.","claim":"The Infatuation credits El Farolito's tender, well-spiced carne asada, carnitas and al pastor, the classic taqueria meats, for its standing since 1983.","quote":"It’s the undisputed champion of the town-wide taqueria show, all thanks to their tender, well-spiced carne asada, carnitas, and al pastor.","url":"https://theinfatuation.com/san-francisco/reviews/taqueria-el-farolito","source_date":"2024-06-03"},{"id":"b-002-c2","side":"b","task":"b-002","criterion":"authenticity","stance":"for","jab":"Try one of each meat as a taco. Infatuation says so!","claim":"The Infatuation suggests trying each meat in taco form and calls the quesadilla a foolproof order.","quote":"another foolproof order is their stunner of a quesadilla, which is a messy, glorious experience in itself. Or if you really want to be methodical about it, try one of each meat in taco form.","url":"https://theinfatuation.com/san-francisco/reviews/taqueria-el-farolito","source_date":"2024-06-03"},{"id":"b-002-c3","side":"b","task":"b-002","criterion":"authenticity","stance":"for","jab":"Chronicle: our fresh carne asada is the move, in any vessel.","claim":"The SF Chronicle says the freshly cooked carne asada is the best order whether in a taco, torta, burrito or quesadilla, and ranks the super quesadilla alongside La Taqueria's burrito dorado.","quote":"regardless of your vessel of choice (taco, torta, forearm-size burrito, the must-order quesadilla), the freshly cooked carne asada is the move here.","url":"https://projects.sfchronicle.com/top-100-restaurants/mission","source_date":null},{"id":"b-002-c4","side":"b","task":"b-002","criterion":"authenticity","stance":"for","jab":"Chronicle calls us the idyll of the genre. Pillar status!","claim":"The Chronicle describes El Farolito as the idyll of the taqueria genre and a cultural pillar of the Mission.","quote":"taquerias must remain the cultural and culinary pillars of the neighborhood. El Farolito is the idyll of the genre","url":"https://projects.sfchronicle.com/top-100-restaurants/mission","source_date":null},{"id":"b-002-c5","side":"b","task":"b-002","criterion":"authenticity","stance":"against","jab":"Your signature burrito has California roots, says Time Out.","claim":"Time Out frames the Mission burrito, El Farolito's signature, as a California creation of the 1960s, which cuts against claims of regional Mexican roots.","quote":"The Mission burrito has its roots in 1960s California, but it went on to conquer the entire country","url":"https://www.timeout.com/san-francisco/restaurants/el-farolito","source_date":"2016-11-09"},{"id":"b-002-c6","side":"b","task":"b-002","criterion":"authenticity","stance":"against","jab":"Your quesadilla is a drunken rite of passage, not a tradition.","claim":"The Infatuation's praise focuses on a late-night super quesadilla suiza and Mission super burritos; it mentions no salsas, handmade tortillas or regional specialties.","quote":"This isn’t so much a quesadilla as it is a late-night, drunken rite of passage. It’s huge, slightly chaotic, and at its most delicious at 2am","url":"https://theinfatuation.com/san-francisco/reviews/taqueria-el-farolito","source_date":"2024-06-03"},{"id":"b-003-c1","side":"b","task":"b-003","criterion":"quality","stance":"for","jab":"Our super burritos? The Infatuation says flawless, consistent, delicious.","claim":"The Infatuation (9.3 rating) calls El Farolito's super burritos flawless, consistent and delicious, with well-spiced, tender meats.","quote":"their super burritos are flawless, consistent, and delicious, whether you eat one after a night out around Valencia Street or for lunch on a random Wednesday.","url":"https://theinfatuation.com/san-francisco/reviews/taqueria-el-farolito","source_date":"2024-06-03"},{"id":"b-003-c2","side":"b","task":"b-003","criterion":"quality","stance":"for","jab":"Our carne asada burrito: tender, perfectly cooked steak, says The Infatuation.","claim":"The Infatuation singles out the carne asada super burrito, with tender, perfectly cooked steak.","quote":"The steak is tender and perfectly cooked, and mixes together with all the fixings to facilitate one burrito-fueled, out-of-body experience.","url":"https://theinfatuation.com/san-francisco/reviews/taqueria-el-farolito","source_date":"2024-06-03"},{"id":"b-003-c3","side":"b","task":"b-003","criterion":"quality","stance":"for","jab":"Our fillings hit ideal ratios of sour cream, guac and cheese.","claim":"The Infatuation praises the filling balance: flavorful meat with ideal ratios of sour cream, guacamole and cheese.","quote":"stuffed with that flavorful meat and the ideal ratios of sour cream, guacamole, and cheese.","url":"https://theinfatuation.com/san-francisco/reviews/taqueria-el-farolito","source_date":"2024-06-03"},{"id":"b-003-c4","side":"b","task":"b-003","criterion":"quality","stance":"for","jab":"Time Out: giant Super Burrito, loaded with sour cream, cheese, avocado.","claim":"Time Out (4/5 stars, 2016) describes the Super Burrito as giant and loaded with meat, standard fixings, sour cream, cheese and avocado.","quote":"The giant \"Super Burrito\" comes loaded with your choice of meat, all the standard fixin's, plus sour cream, cheese and avocado","url":"https://www.timeout.com/san-francisco/restaurants/el-farolito","source_date":"2016-11-09"},{"id":"b-003-c5","side":"b","task":"b-003","criterion":"quality","stance":"against","jab":"Even The Bold Italic found your carnitas a tad dry.","claim":"A 2015 Bold Italic ranking praised the carnitas super burrito's avocado and spicy carnitas but ranked El Farolito third of seven, docking points because the meat was a bit dry.","quote":"One slight drawback was that the meat was a tad on the dry side, for which I docked points.","url":"https://www.thebolditalic.com/here-are-some-of-the-best-burrito-joints-in-the-mission-the-bold-italic-san-francisco/","source_date":"2015-08-31"},{"id":"b-003-c6","side":"b","task":"b-003","criterion":"quality","stance":"for","jab":"Bold Italic ranked us third, and La Taqueria sixth.","claim":"The same Bold Italic review called the burrito very good, with high-quality spicy carnitas and generous avocado, and rated El Farolito above La Taqueria in its test.","quote":"The carnitas in the burrito is of a high quality and spicy. Additionally, the burrito is loaded with avocado slices, which you don't see at every burrito joint","url":"https://www.thebolditalic.com/here-are-some-of-the-best-burrito-joints-in-the-mission-the-bold-italic-san-francisco/","source_date":"2015-08-31"},{"id":"b-004-c1","side":"b","task":"b-004","criterion":"value","stance":"for","jab":"Our super burrito: $8.25, avocado, sour cream, cheese. Yours?","claim":"El Farolito's website menu lists a Super Burrito at $8.25 (cheese, sour cream, avocado added), with a choice of meats including carne asada.","quote":"Super Burrito $8.25 Regular burrito plus cheese, sour cream, and avocado.","url":"https://elfarolitosf.com/menu","source_date":null},{"id":"b-004-c2","side":"b","task":"b-004","criterion":"value","stance":"for","jab":"Our basic burrito is $7.25. Beans, rice, meat, done.","claim":"The same menu lists a regular burrito (carne asada is among the meat choices) at $7.25.","quote":"Regular Burrito $7.25 Rice, beans, salsa, onion, and cilantro in a flour tortilla.","url":"https://elfarolitosf.com/menu","source_date":null},{"id":"b-004-c3","side":"b","task":"b-004","criterion":"value","stance":"against","jab":"Your own menu admits those prices might not be current!","claim":"The menu page itself warns that prices may not reflect current offerings, so the listed prices are not guaranteed current.","quote":"Menu items and prices may not reflect the most current offerings. Please check with the restaurant for up-to-date pricing and availability.","url":"https://elfarolitosf.com/menu","source_date":null},{"id":"b-004-c4","side":"b","task":"b-004","criterion":"value","stance":"for","jab":"Forearm-long, not skimpy on meat, about ten bucks. Value!","claim":"A diner testimonial on the restaurant's own site describes the super burrito as forearm-length, generous with meat, at about ten dollars (testimonials are curated by the restaurant).","quote":"The super burrito is roughly the length of a forearm. All items evenly distributed and they are not skimpy with the meat unlike other spots.","url":"https://elfarolitosf.com/","source_date":"2025-03-01"},{"id":"b-004-c5","side":"b","task":"b-004","criterion":"value","stance":"for","jab":"A Bold Italic writer called our super burrito 'a fantastic value'.","claim":"A Bold Italic writer ranking 24th Street-area burritos called El Farolito's carnitas super burrito, at a little over $8, a fantastic value, though the meat was a tad dry (undated page; price is older).","quote":"The burrito was very good and, at a little over $8, a fantastic value.","url":"https://www.thebolditalic.com/here-are-some-of-the-best-burrito-joints-in-the-mission-the-bold-italic-san-francisco/","source_date":null},{"id":"b-004-c6","side":"b","task":"b-004","criterion":"value","stance":"against","jab":"Even Bold Italic ranked you third, behind a cheaper, higher-scoring burrito.","claim":"In the same ranking, Taqueria Vallarta's $9 carnitas super burrito was called the biggest tried and shareable, and La Espiga De Oro scored higher than El Farolito, so El Farolito is not the clear size or value winner there.","quote":"#3. El Farolito (2779 Mission Street), 3.94 average score","url":"https://www.thebolditalic.com/here-are-some-of-the-best-burrito-joints-in-the-mission-the-bold-italic-san-francisco/","source_date":null},{"id":"b-005-c1","side":"b","task":"b-005","criterion":"consistency","stance":"for","jab":"Our super burritos: flawless, consistent, night or day, says The Infatuation.","claim":"The Infatuation (June 2024) calls El Farolito's super burritos flawless and consistent, whether eaten late at night or at a random weekday lunch.","quote":"their super burritos are flawless, consistent, and delicious, whether you eat one after a night out around Valencia Street or for lunch on a random Wednesday.","url":"https://theinfatuation.com/san-francisco/reviews/taqueria-el-farolito","source_date":"2024-06-03"},{"id":"b-005-c2","side":"b","task":"b-005","criterion":"consistency","stance":"for","jab":"Virtually impossible to go wrong here, and we've done it since 1983.","claim":"The Infatuation says it is nearly impossible to order badly at El Farolito and that it has stood out since 1983.","quote":"It’s virtually impossible to go wrong at this cash-only spot.","url":"https://theinfatuation.com/san-francisco/reviews/taqueria-el-farolito","source_date":"2024-06-03"},{"id":"b-005-c3","side":"b","task":"b-005","criterion":"consistency","stance":"for","jab":"The Chronicle calls us the idyll of the genre. Your move.","claim":"The SF Chronicle Top 100 calls El Farolito the idyll of the Mission taqueria genre, serving hulking, blue-collar burritos.","quote":"El Farolito is the idyll of the genre, offering the kind of hulking, blue-collar Mission burritos","url":"https://projects.sfchronicle.com/top-100-restaurants/mission","source_date":null},{"id":"b-005-c4","side":"b","task":"b-005","criterion":"consistency","stance":"for","jab":"Even in 2015, a line out the door and solid quality.","claim":"A 2015 Bold Italic taste test of carnitas super burritos placed El Farolito third and called it a strong contender for solid, high-quality burritos, with a long line outside.","quote":"Still, this place is definitely a strong contender for solid, high-quality burritos.","url":"https://www.thebolditalic.com/here-are-some-of-the-best-burrito-joints-in-the-mission-the-bold-italic-san-francisco/","source_date":"2015-08-31"},{"id":"b-005-c5","side":"b","task":"b-005","criterion":"consistency","stance":"against","jab":"Your carnitas ran a tad dry, and you lost to Papalote.","claim":"In the same 2015 single-visit test, the reviewer found El Farolito's carnitas a bit dry and docked points, and ranked it behind Papalote and La Espiga De Oro.","quote":"One slight drawback was that the meat was a tad on the dry side, for which I docked points.","url":"https://www.thebolditalic.com/here-are-some-of-the-best-burrito-joints-in-the-mission-the-bold-italic-san-francisco/","source_date":"2015-08-31"},{"id":"b-006-c1","side":"b","task":"b-006","criterion":"convenience","stance":"for","jab":"Our Mission doors stay open till 3:30 AM on Fridays.","claim":"El Farolito's official locations page lists the 2779 Mission St hours as open until 3:00 AM Mon-Wed and Sat, 3:30 AM Thu-Fri, and midnight Sunday.","quote":"Thu 10:00 AM – 3:30 AM Fri 10:00 AM – 3:30 AM Sat 10:00 AM – 3:00 AM Sun 10:00 AM – 12:00 AM","url":"https://elfarolitosf.com/locations","source_date":null},{"id":"b-006-c2","side":"b","task":"b-006","criterion":"convenience","stance":"for","jab":"The Infatuation says you can stagger in for a 2am burrito here.","claim":"The Infatuation lists El Farolito in its late-night guide, saying you can get a burrito there at 2am.","quote":"This is one of the few places in town where you can stagger in for a burrito at 2am.","url":"https://www.theinfatuation.com/san-francisco/guides/best-late-night-restaurants-san-francisco","source_date":null},{"id":"b-006-c3","side":"b","task":"b-006","criterion":"convenience","stance":"against","jab":"Your plastic is useless here: cash only, no card.","claim":"The official homepage says El Farolito is open late night and cash only.","quote":"Famous for super burritos, tacos, and quesadillas. Open late night. Cash only.","url":"https://elfarolitosf.com","source_date":null},{"id":"b-006-c4","side":"b","task":"b-006","criterion":"convenience","stance":"for","jab":"Our line moves fast, and there's an ATM inside.","claim":"A customer testimonial on the official site says the line moves fast and there is an ATM inside despite cash-only payment.","quote":"The line moves fast and the staff is efficient. Cash only but there's an ATM inside.","url":"https://elfarolitosf.com","source_date":"2025-10-01"},{"id":"b-006-c5","side":"b","task":"b-006","criterion":"convenience","stance":"for","jab":"Our burritos have fixed Mission hangovers since 1982.","claim":"Time Out's older review lists Mission St hours up to 3am and describes the spot as a staple since 1982 (review dated 2016; hours may be dated).","quote":"a staple on Mission Street since 1982","url":"https://timeout.com/san-francisco/restaurants/el-farolito","source_date":"2016-11-09"}],"verdict":{"matchup_id":"mu-20261201-200703","judged_at":"2026-12-01T20:16:55.250Z","contested":["authenticity","quality","value","consistency","convenience"],"scores":{"authenticity":{"a":6,"b":6,"why":"La Taqueria's riceless build is praised but The Infatuation says 'Mission-style' is up for debate (a-001-c1), while El Farolito gets classic-meat praise and a Mission-style title but also a 1960s California-roots note.","evidence":["a-001-c1","a-001-c4","a-002-c1","b-001-c2","b-002-c1","b-002-c4","b-002-c5"],"best_punch":{"a":"a-001-c4","b":"b-002-c1"},"ref_call":"Round one, Authenticity: dead even, six to six. One skips the rice, one nails the classic meats, and both are Mission-style by their own rules."},"quality":{"a":7,"b":9,"why":"The Infatuation rates El Farolito 9.3 against 8.6 and calls its burritos flawless with tender, perfectly cooked steak (b-003-c1, a-003-c4), while La Taqueria earns solid praise plus a 'super mid' dissent.","evidence":["a-003-c1","a-003-c3","a-003-c4","a-003-c5","b-003-c1","b-003-c2","b-003-c3","b-003-c5"],"best_punch":{"a":"a-003-c3","b":"b-003-c1"},"ref_call":"Round two, Quality: El Farolito takes it nine to seven. Even La Taqueria's own evidence concedes the Infatuation scorecard, and flawless beats excellent."},"value":{"a":5,"b":8,"why":"El Farolito's menu shows $8.25 for a super burrito and Project SF calls it bigger and cheaper per ounce (a-004-c5), versus La Taqueria's $14.60 and a reviewer calling Mission burritos overpriced.","evidence":["a-004-c1","a-004-c5","a-004-c6","b-004-c1","b-004-c2","b-004-c5"],"best_punch":{"a":"a-004-c1","b":"a-004-c5"},"ref_call":"Round three, Value: El Farolito takes it eight to five. Bigger, cheaper per ounce, and the wallet notices."},"consistency":{"a":6,"b":8,"why":"El Farolito has 'flawless, consistent' and 'virtually impossible to go wrong' (b-005-c1, b-005-c2) against one dated dry-carnitas note, while La Taqueria has 1973 longevity but a recent 'super mid' and service-decline mention.","evidence":["a-005-c1","a-005-c2","a-005-c3","b-005-c1","b-005-c2","b-005-c5"],"best_punch":{"a":"a-005-c1","b":"b-005-c1"},"ref_call":"Round four, Consistency: El Farolito takes it eight to six. Flawless on a Wednesday or at 2am, versus a few recent grumbles at La Taqueria."},"convenience":{"a":4,"b":8,"why":"El Farolito is open to 3 or 3:30 AM and is a named 2am spot (b-006-c1, b-006-c2), cash-only aside, while La Taqueria's evidence shows early closing (dated 2018), lines and BART access.","evidence":["a-006-c1","a-006-c2","a-006-c4","b-006-c1","b-006-c2","b-006-c3","b-006-c4"],"best_punch":{"a":"a-006-c2","b":"b-006-c2"},"ref_call":"Round five, Convenience: El Farolito takes it eight to four. Burrito at 2am beats a doors-closed-by-nine."}},"flags":[{"claim_id":"a-004-c4","side":"a","criterion":"value","issue":"outdated","deduction":1,"note":"2018 under-$10 price; the claim itself admits prices have risen."},{"claim_id":"a-006-c1","side":"a","criterion":"convenience","issue":"outdated","deduction":0.5,"note":"Hours from a 2018 listing."},{"claim_id":"b-003-c6","side":"b","criterion":"quality","issue":"outdated","deduction":0.5,"note":"2015 ranking used as quality support."},{"claim_id":"a-006-c5","side":"a","criterion":"convenience","issue":"unverifiable","deduction":0.5,"note":"Quote not found on page; rejected by validation."}],"spot_checks":[{"claim_id":"b-003-c1","snapshot":"evidence/b/b-r3/snapshots/a7df55665d013c83.html","result":"confirmed","note":"Flawless/consistent quote on El Farolito review page."},{"claim_id":"a-005-c3","snapshot":"evidence/a/a-r2/snapshots/21a834eef1f9c3cc.html","result":"confirmed","note":"'Super mid' is a single Instagram commenter quoted by Tasting Table."},{"claim_id":"a-004-c5","snapshot":"evidence/a/a-r3/snapshots/70d562d89fb1b168.html","result":"confirmed","note":"Project SF text present; undated."},{"claim_id":"a-004-c1","snapshot":"evidence/a/a-r3/snapshots/7eafad2d80a4d224.html","result":"confirmed","note":"$14.60 quote present; undated page."}],"judges_take":"El Farolito carries the stronger evidence on quality, value, consistency and late-night convenience, while authenticity is a genuine split over what counts as Mission-style. La Taqueria's riceless, grilled-meat-forward burrito has real fans and a long track record, but much of its convenience and price evidence is dated or unflattering.","ref_closing":"Two Mission heavyweights, one block of burrito history. The cards are in...","sources_checked":4},"presets":{"balanced":{"label":"Balanced","weights":{"authenticity":0.25,"quality":0.25,"value":0.15,"experience":0.1,"consistency":0.15,"convenience":0.1}},"purist":{"label":"Purist","weights":{"authenticity":0.5,"quality":0.25,"value":0.05,"experience":0.05,"consistency":0.1,"convenience":0.05}},"late_night":{"label":"Late Night","weights":{"authenticity":0.1,"quality":0.2,"value":0.15,"experience":0.05,"consistency":0.1,"convenience":0.4}},"cheap_eats":{"label":"Cheap Eats","weights":{"authenticity":0.1,"quality":0.2,"value":0.45,"experience":0.05,"consistency":0.1,"convenience":0.1}},"date_night":{"label":"Date Night","weights":{"authenticity":0.1,"quality":0.25,"value":0.05,"experience":0.45,"consistency":0.1,"convenience":0.05}}}}</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script>
+{
+const D = JSON.parse(document.getElementById("data").textContent);
+const V = D.verdict;
+const NAME = { a: D.a, b: D.b };
+const OTHER = { a: "b", b: "a" };
+const ROUNDS = D.criteria;
+const FLAG = Object.fromEntries((V?.flags ?? []).map((f) => [f.claim_id, f]));
+const BYID = Object.fromEntries(D.claims.map((c) => [c.id, c]));
+const host = (u) => new URL(u).hostname.replace(/^www\./, "");
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const G = typeof gsap !== "undefined" && !reduce ? gsap : null;
+const ISSUE = { unsupported: "says more than its quote", out_of_context: "quote taken out of context", outdated: "stale source", identity: "about people, not food", wrong_restaurant: "wrong restaurant", uncited: "never fetched", unverifiable: "quote not on the page" };
+
+// Steps: each round's punches (a claim is thrown by the side it helps), then the ref's call; finally the decision.
+// A replay of every claim would run for minutes, so each round shows up to PER_CORNER punches per corner: the judge's
+// best punch first, then other claims the judge cited, then the rest (fouled claims kept so the ref's warnings show).
+const PER_CORNER = 3;
+const extra = {};
+const seq = [];
+ROUNDS.forEach((r, ri) => {
+  const q = { a: [], b: [] };
+  const sc = V?.scores?.[r.key];
+  const rank = (c) => (sc?.best_punch?.a === c.id || sc?.best_punch?.b === c.id ? 0 : sc?.evidence?.includes(c.id) ? 1 : FLAG[c.id] ? 2 : 3);
+  D.claims.filter((c) => c.criterion === r.key).sort((x, y) => rank(x) - rank(y)).forEach((c) => q[c.stance === "for" ? c.side : OTHER[c.side]].push(c));
+  extra[ri] = Math.max(0, q.a.length - PER_CORNER) + Math.max(0, q.b.length - PER_CORNER);
+  q.a = q.a.slice(0, PER_CORNER); q.b = q.b.slice(0, PER_CORNER);
+  let turn = "a";
+  while (q.a.length || q.b.length) {
+    if (!q[turn].length) turn = OTHER[turn];
+    seq.push({ kind: "punch", ...q[turn].shift(), by: turn, round: ri });
+    turn = OTHER[turn];
+  }
+  if (V?.scores?.[r.key]) seq.push({ kind: "call", round: ri, key: r.key });
+});
+if (V) seq.push({ kind: "decision", round: ROUNDS.length - 1 });
+const punchTotal = seq.filter((s) => s.kind === "punch").length;
+
+// Decision math mirrors src/verdict/verdict.ts: preset weights renormalized to the contested criteria.
+function decide(weights) {
+  const keys = V.contested.filter((k) => V.scores[k]);
+  const tot = keys.reduce((s, k) => s + (weights[k] ?? 0), 0);
+  const w = (k) => (tot > 0 ? (weights[k] ?? 0) / tot : 1 / keys.length);
+  const a = keys.reduce((s, k) => s + V.scores[k].a * w(k), 0), b = keys.reduce((s, k) => s + V.scores[k].b * w(k), 0);
+  return { a, b, winner: Math.abs(a - b) < 0.05 ? "draw" : a > b ? "a" : "b" };
+}
+let preset = "balanced";
+function weightShare(k) {
+  const w = D.presets[preset].weights, keys = V.contested;
+  const tot = keys.reduce((s, x) => s + (w[x] ?? 0), 0);
+  return tot > 0 ? (w[k] ?? 0) / tot : 1 / keys.length;
+}
+const revealed = new Set(); // round indexes whose cards the ref has read; "final" once the decision is in
+
+$("cat").textContent = `Best ${D.category} in SF`;
+$("nameA").textContent = D.a; $("nameB").textContent = D.b;
+$("plateA").textContent = D.a; $("plateB").textContent = D.b;
+$("sub").textContent = `${ROUNDS.length} rounds, ${punchTotal} punches. Every punch is a claim an AI research agent found on a page it fetched, checked against that page before it was allowed in the ring. A judge agent scored each round; the ref reads the cards.`;
+$("note").textContent = `Prototype with real claims and a real judge verdict from Archil disk ${D.disk}.`;
+
+$("chips").innerHTML = ROUNDS.map((r, i) => `<button class="btn chip" data-r="${i}" aria-pressed="false">R${i + 1} ${esc(r.name)}</button>`).join("") +
+  (V ? `<button class="btn chip" data-r="final" aria-pressed="false">Decision</button>` : "");
+$("chips").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-r]");
+  if (!b) return;
+  go(b.dataset.r === "final" ? seq.length - 1 : seq.findIndex((p) => p.round === +b.dataset.r), true);
+});
+
+function renderCard() {
+  $("card").innerHTML = ROUNDS.map((r, ri) => {
+    const ps = seq.map((p, i) => [p, i]).filter(([p]) => p.round === ri && p.kind !== "decision");
+    const n = (s) => ps.filter(([p]) => p.by === s).length;
+    return `<div class="round"><h3>Round ${ri + 1} · ${esc(r.name)}<span>punches ${n("a")}–${n("b")}${extra[ri] ? ` · ${extra[ri]} more claims in the evidence` : ""}</span></h3><div class="punches">` +
+      ps.map(([p, i]) => p.kind === "call"
+        ? `<button class="punch ref" data-i="${i}"><span class="dot" aria-hidden="true"></span><span>${revealed.has(ri) ? esc(V.scores[p.key].ref_call) : "The ref reads the card…"}</span><span></span></button>`
+        : `<button class="punch ${p.by}" data-i="${i}"><span class="dot" aria-hidden="true"></span><span>${esc(p.jab)}</span>${FLAG[p.id] ? `<span class="tag">FOUL</span>` : "<span></span>"}</button>`).join("") + `</div></div>`;
+  }).join("");
+  markCurrent();
+}
+$("card").addEventListener("click", (e) => { const b = e.target.closest("[data-i]"); if (b) go(+b.dataset.i, true); });
+
+function renderScorecard() {
+  if (!V) { $("scoreSec").hidden = true; return; }
+  const rows = ROUNDS.map((r, ri) => {
+    const s = V.scores[r.key], show = revealed.has(ri);
+    const cls = (side) => (show && s[side] > s[OTHER[side]] ? "n win" : "n");
+    return `<div class="srow"><span>R${ri + 1} ${esc(r.name)}</span><span class="${cls("a")} ca">${show ? s.a : "–"}</span><span class="${cls("b")} cb">${show ? s.b : "–"}</span></div>`;
+  }).join("");
+  const final = revealed.has("final"), d = decide(D.presets[preset].weights);
+  const all = Object.entries(D.presets).map(([k, p]) => [k, p.label, decide(p.weights).winner]);
+  const base = decide(D.presets.balanced.weights).winner;
+  const flips = all.filter(([k, , w]) => k !== "balanced" && w !== base).map(([, l]) => l);
+  $("scorecard").innerHTML =
+    `<div class="srow head"><span>Round</span><span class="n ca" style="font-size:15px">${esc(D.a.split(" ").pop())}</span><span class="n cb" style="font-size:15px">${esc(D.b.split(" ").pop())}</span></div>${rows}` +
+    `<div class="srow total"><span>Weighted (${esc(D.presets[preset].label)})</span><span class="n ca">${final ? d.a.toFixed(1) : "–"}</span><span class="n cb">${final ? d.b.toFixed(1) : "–"}</span></div>` +
+    `<div class="row presets" role="group" aria-label="Weighting preset">${all.map(([k, l]) => `<button class="btn" data-p="${k}" aria-pressed="${k === preset}">${esc(l)}</button>`).join("")}</div>` +
+    `<div class="decision">${final ? (d.winner === "draw" ? "Draw" : `Winner: ${esc(NAME[d.winner])}`) : "Decision pending"}</div>` +
+    (final && flips.length ? `<div class="flips">Flips under ${esc(flips.join(", "))}</div>` : "");
+}
+$("scorecard").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-p]");
+  if (!b) return;
+  preset = b.dataset.p;
+  renderScorecard();
+  if (seq[i]?.kind === "decision") updateDecision();
+});
+
+let i = 0, playing = !reduce, timer = 0, tl = null;
+const F = { a: $("fA"), b: $("fB") };
+const part = (s, sel) => F[s].querySelector(sel);
+// Walk offsets for each fighter's .pos group (outer groups hold home position and B's mirroring; GSAP never touches them).
+const HOME = { a: 0, b: 0 }, CENTER = { a: 50, b: -50 };
+let raisedNow = [];
+const ARM = { a: { rest: [462, 262], hold: [464, 230], up: [461, 122] }, b: { rest: [538, 262], hold: [536, 230], up: [539, 122] } };
+
+// Static poses for reduced motion / no GSAP: same end states, set as SVG attributes.
+function place(where, raised) {
+  ["a", "b"].forEach((s) => part(s, ".pos").setAttribute("transform", `translate(${where[s]} 0)`));
+  ["a", "b"].forEach((s) => part(s, ".arm").setAttribute("transform", raised?.includes(s) ? "translate(0 -95) rotate(-20 40 60)" : ""));
+}
+function rest(where = HOME) {
+  tl && tl.kill();
+  if (!G) { place(where); return; }
+  G.killTweensOf("#bubble,#ref,#refArmA,#refArmB,#fA .pos,#fB .pos,#confetti rect");
+  raisedNow = [];
+  ["a", "b"].forEach((s) => {
+    G.set(part(s, ".pos"), { x: where[s] });
+    G.set([part(s, ".body"), part(s, ".arm"), part(s, ".back")], { x: 0, y: 0, rotation: 0 });
+    G.set(part(s, ".hit"), { opacity: 0, scale: 0, transformOrigin: "50% 50%" });
+  });
+  G.set("#bubble", { opacity: 1, scale: 1 });
+  $("confetti").innerHTML = "";
+}
+function refPose(pose, inView) {
+  if (!G) {
+    $("ref").setAttribute("opacity", inView ? 1 : 0);
+    const arm = (id, side, p) => { $(id).setAttribute("x2", ARM[side][p][0]); $(id).setAttribute("y2", ARM[side][p][1]); };
+    arm("refArmA", "a", typeof pose === "string" ? pose : pose.a);
+    arm("refArmB", "b", typeof pose === "string" ? pose : pose.b);
+    return;
+  }
+  G.set("#ref", { opacity: inView ? 1 : 0, y: 0 });
+  G.set("#refArmA", { attr: { x2: ARM.a[pose][0], y2: ARM.a[pose][1] } });
+  G.set("#refArmB", { attr: { x2: ARM.b[pose][0], y2: ARM.b[pose][1] } });
+}
+
+function bubble(kind, who, text, foul) {
+  $("bubble").className = `bubble ${kind}`;
+  $("bubbleWho").innerHTML = esc(who) + (foul ? `<span class="foul">FOUL −${esc(foul.deduction)}</span>` : "");
+  $("bubbleText").textContent = text;
+}
+
+function panelPunch(p) {
+  const f = FLAG[p.id], own = p.by !== p.side;
+  const el = $("panel");
+  el.style.setProperty("--c", p.by === "a" ? "var(--red)" : "var(--blue)");
+  el.innerHTML = `<div class="who"><span>${esc(NAME[p.by])}'s punch</span><em>Round ${p.round + 1} · ${esc(ROUNDS[p.round].name)}</em></div>
+    <p>${esc(p.claim)}</p><blockquote>“${esc(p.quote)}”</blockquote>
+    <div class="src"><span class="ok"><svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg>Quote found on the fetched page</span><a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(host(p.url))}${p.source_date ? ` · ${esc(p.source_date)}` : ""}</a></div>
+    ${own ? `<div class="own">Own goal: ${esc(NAME[p.side])}'s own research team found this one.</div>` : ""}
+    ${f ? `<div class="warn">Ref's warning, −${esc(f.deduction)} on this round: ${esc(ISSUE[f.issue] ?? f.issue)}. ${esc(f.note)}</div>` : ""}`;
+}
+function panelCall(p) {
+  const s = V.scores[p.key], bp = (side) => BYID[s.best_punch?.[side]];
+  const el = $("panel");
+  el.style.setProperty("--c", "var(--gold)");
+  el.innerHTML = `<div class="who"><span>Round ${p.round + 1}: ${esc(D.a)} ${s.a} – ${s.b} ${esc(D.b)}</span><em>${esc(ROUNDS[p.round].name)}</em></div>
+    <p>${esc(s.why)}</p>
+    <div class="cards">${["a", "b"].filter(bp).map((side) => `<div class="mini" style="border-left:6px solid var(--${side === "a" ? "red" : "blue"})"><b>${esc(NAME[side])}'s best punch</b>${esc(bp(side).jab)}</div>`).join("")}</div>`;
+}
+function panelDecision(d) {
+  const el = $("panel");
+  el.style.setProperty("--c", "var(--gold)");
+  el.innerHTML = `<div class="who"><span>${d.winner === "draw" ? "It's a draw" : `${esc(NAME[d.winner])} wins`}</span><em>${esc(D.presets[preset].label)} weighting</em></div>
+    <p>${esc(V.judges_take)}</p>
+    <div class="cards">${ROUNDS.map((r, ri) => {
+      const sc = V.scores[r.key], w = weightShare(r.key);
+      const lead = sc.a === sc.b ? "even" : sc.a > sc.b ? "a" : "b";
+      return `<div class="mini" style="border-left:6px solid ${lead === "a" ? "var(--red)" : lead === "b" ? "var(--blue)" : "var(--gold)"}"><b>R${ri + 1} ${esc(r.name)} · ${sc.a}–${sc.b} · counts ${Math.round(w * 100)}%</b>${esc(sc.why)}</div>`;
+    }).join("")}</div>
+    ${V.flags?.length ? `<p><b>Fouls called:</b> ${V.flags.length}. <b>Sources spot-checked:</b> ${esc(V.sources_checked)}.</p>` : ""}
+    <p class="note" style="margin-top:10px">${esc(D.presets[preset].label)}: ${esc(D.a)} ${d.a.toFixed(1)} – ${d.b.toFixed(1)} ${esc(D.b)}. The judge scores each round; the preset decides how much each round counts.</p>`;
+}
+
+function punchAnim(p) {
+  if (!G) return;
+  const by = p.by, to = OTHER[by], foul = !!FLAG[p.id];
+  tl = G.timeline();
+  tl.fromTo("#bubble", { scale: 0.85, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.25, ease: "back.out(1.4)", transformOrigin: by === "a" ? "0% 100%" : "100% 100%" }, 0)
+    .to(part(by, ".body"), { x: -12, rotation: -4, duration: 0.12, ease: "power2.in", transformOrigin: "50% 100%" }, 0.05)
+    .to(part(by, ".arm"), { x: -10, duration: 0.12, ease: "power2.in" }, 0.05)
+    .to(part(by, ".body"), { x: 46, rotation: 5, duration: 0.14, ease: "expo.out" })
+    .to(part(by, ".arm"), { x: 118, duration: 0.14, ease: "expo.out" }, "<")
+    .fromTo(part(to, ".hit"), { opacity: 1, scale: 0 }, { scale: foul ? 0.6 : 1.15, duration: 0.18, ease: "back.out(1.6)" }, "<0.08")
+    .to(part(to, ".body"), { x: foul ? -6 : -22, rotation: foul ? -2 : -8, duration: 0.1, ease: "power2.out", transformOrigin: "50% 100%" }, "<")
+    .to(part(to, ".hit"), { opacity: 0, duration: 0.2 }, "+=0.15")
+    .to([part(by, ".body"), part(by, ".arm"), part(to, ".body")], { x: 0, rotation: 0, duration: 0.35, ease: "power2.out" }, "<");
+}
+function refEnter() {
+  if (!G) return;
+  tl = G.timeline();
+  tl.fromTo("#ref", { opacity: 0, y: 60 }, { opacity: 1, y: 0, duration: 0.4, ease: "back.out(1.4)" })
+    .fromTo("#bubble", { scale: 0.85, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.25, ease: "back.out(1.4)", transformOrigin: "50% 100%" }, "-=0.1")
+    .to("#refArmA", { attr: { x2: 430, y2: 150 }, duration: 0.25, ease: "power2.out" }, "<")
+    .to("#refArmA", { attr: { x2: ARM.a.rest[0], y2: ARM.a.rest[1] }, duration: 0.3, ease: "power2.inOut" }, "+=0.5");
+}
+function raise(winner) {
+  const sides = winner === "draw" ? ["a", "b"] : [winner];
+  raisedNow = sides;
+  tl = G.timeline();
+  sides.forEach((s) => {
+    tl.to(part(s, ".arm"), { y: -95, rotation: -20, transformOrigin: "0% 50%", duration: 0.35, ease: "back.out(1.8)" }, 0)
+      .to(s === "a" ? "#refArmA" : "#refArmB", { attr: { x2: ARM[s].up[0], y2: ARM[s].up[1] }, duration: 0.35, ease: "back.out(1.8)" }, 0)
+      .to(part(s, ".body"), { y: -10, duration: 0.18, yoyo: true, repeat: 3, ease: "power1.inOut" }, 0.3);
+  });
+  confetti(winner);
+  return tl;
+}
+function confetti(winner) {
+  const cols = winner === "a" ? ["#DC2626", "#EAB308", "#fff"] : winner === "b" ? ["#2563EB", "#EAB308", "#fff"] : ["#DC2626", "#2563EB", "#EAB308"];
+  let s = 7;
+  const r = () => ((s = (s * 16807) % 2147483647) / 2147483647);
+  $("confetti").innerHTML = Array.from({ length: 36 }, (_, k) => `<rect x="${(200 + r() * 600).toFixed(0)}" y="-20" width="10" height="16" fill="${cols[k % 3]}" stroke="#14110F" stroke-width="1.5"/>`).join("");
+  tl.fromTo("#confetti rect", { y: 0, rotation: 0, opacity: 1 }, { y: () => 300 + r() * 120, rotation: () => r() * 540 - 270, opacity: 0.9, duration: () => 1.4 + r(), ease: "power1.in", stagger: 0.02, transformOrigin: "50% 50%" }, 0.2);
+}
+/** Preset changed after the decision: re-announce and swap the raised hand in place, no replay. */
+function updateDecision() {
+  const d = decide(D.presets[preset].weights), label = D.presets[preset].label;
+  const up = d.winner === "draw" ? ["a", "b"] : [d.winner];
+  panelDecision(d);
+  bubble("ref", `Referee · ${label} rules`, `Under ${label} rules… ${d.winner === "draw" ? "it's a draw!" : NAME[d.winner] + "!"}`);
+  if (!G) { place(CENTER, up); refPose({ a: up.includes("a") ? "up" : "hold", b: up.includes("b") ? "up" : "hold" }, true); return; }
+  if (up.join() === raisedNow.join()) return;
+  raisedNow = up;
+  const t = G.timeline();
+  ["a", "b"].forEach((s) => {
+    const on = up.includes(s);
+    t.to(part(s, ".arm"), { y: on ? -95 : 0, rotation: on ? -20 : 0, transformOrigin: "0% 50%", duration: on ? 0.35 : 0.22, ease: on ? "back.out(1.8)" : "power2.in" }, on ? 0.15 : 0)
+      .to(s === "a" ? "#refArmA" : "#refArmB", { attr: { x2: ARM[s][on ? "up" : "hold"][0], y2: ARM[s][on ? "up" : "hold"][1] }, duration: on ? 0.35 : 0.22, ease: on ? "back.out(1.8)" : "power2.in" }, on ? 0.15 : 0);
+  });
+}
+function decisionAnim(d) {
+  if (!G) {
+    const up = d.winner === "draw" ? ["a", "b"] : [d.winner];
+    place(CENTER, up);
+    refPose({ a: up.includes("a") ? "up" : "hold", b: up.includes("b") ? "up" : "hold" }, true);
+    return;
+  }
+  rest(HOME);
+  refPose("rest", false);
+  const loud = d.winner === "draw" ? "It's a draw!" : `${NAME[d.winner]}!`;
+  bubble("ref", "Referee", V.ref_closing);
+  tl = G.timeline();
+  tl.to(part("a", ".pos"), { x: CENTER.a, duration: 0.6, ease: "power2.out" }, 0)
+    .to(part("b", ".pos"), { x: CENTER.b, duration: 0.6, ease: "power2.out" }, 0)
+    .fromTo("#ref", { opacity: 0, y: 60 }, { opacity: 1, y: 0, duration: 0.4, ease: "back.out(1.4)" }, 0.2)
+    .to("#refArmA", { attr: { x2: ARM.a.hold[0], y2: ARM.a.hold[1] }, duration: 0.3 }, 0.6)
+    .to("#refArmB", { attr: { x2: ARM.b.hold[0], y2: ARM.b.hold[1] }, duration: 0.3 }, 0.6)
+    .fromTo("#bubble", { scale: 0.85, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.25, ease: "back.out(1.4)", transformOrigin: "50% 100%" }, 0.6)
+    .call(() => bubble("ref", `Referee · ${D.presets[preset].label} rules`, `And the winner is… ${loud}`), [], 3.2)
+    .add(() => raise(d.winner), 3.5);
+}
+
+function showRound(ri) {
+  $("rcNum").textContent = `Round ${ri + 1}`;
+  $("rcName").textContent = ROUNDS[ri].name;
+  const rc = $("roundcard");
+  rc.hidden = false;
+  return G.timeline().fromTo("#roundcard div", { scale: 0.6, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.3, ease: "back.out(1.6)" })
+    .to("#roundcard div", { opacity: 0, scale: 0.9, duration: 0.2, delay: 0.9, onComplete: () => (rc.hidden = true) });
+}
+
+function tallies(p) {
+  const sofar = seq.slice(0, i + 1).filter((x) => x.round === p.round && x.kind === "punch");
+  $("tallyA").textContent = `${sofar.filter((x) => x.by === "a").length} landed`;
+  $("tallyB").textContent = `${sofar.filter((x) => x.by === "b").length} landed`;
+}
+function markCurrent() {
+  const p = seq[i];
+  document.querySelectorAll(".chip").forEach((c) => c.setAttribute("aria-pressed", String(p.kind === "decision" ? c.dataset.r === "final" : c.dataset.r === String(p.round))));
+  document.querySelectorAll(".punch").forEach((c) => c.setAttribute("aria-current", String(+c.dataset.i === i)));
+}
+
+function showStep(p) {
+  if (p.kind === "punch") {
+    rest(HOME); refPose("rest", false);
+    bubble(p.by, `${NAME[p.by]} throws`, p.jab, FLAG[p.id]);
+    panelPunch(p);
+    punchAnim(p);
+    $("count").textContent = `Punch ${seq.slice(0, i + 1).filter((x) => x.kind === "punch").length} of ${punchTotal}`;
+  } else if (p.kind === "call") {
+    revealed.add(p.round);
+    rest(HOME); refPose("rest", true);
+    bubble("ref", "Referee", V.scores[p.key].ref_call);
+    panelCall(p);
+    refEnter();
+    $("count").textContent = `Ref's call · Round ${p.round + 1}`;
+    renderCard(); renderScorecard();
+  } else {
+    ROUNDS.forEach((_, ri) => revealed.add(ri));
+    revealed.add("final");
+    const d = decide(D.presets[preset].weights);
+    panelDecision(d);
+    decisionAnim(d);
+    if (!G) bubble("ref", "Referee", `${V.ref_closing} And the winner is… ${d.winner === "draw" ? "a draw!" : NAME[d.winner] + "!"}`);
+    $("count").textContent = "Decision";
+    renderCard(); renderScorecard();
+  }
+  tallies(p);
+  markCurrent();
+}
+
+function go(n, user) {
+  clearTimeout(timer);
+  $("roundcard").hidden = true;
+  if (G) G.killTweensOf("#roundcard div");
+  const prev = seq[i];
+  i = Math.max(0, Math.min(seq.length - 1, n));
+  const p = seq[i];
+  const newRound = !user && p.kind === "punch" && (i === 0 || prev.round !== p.round);
+  if (newRound && G) {
+    rest(HOME); refPose("rest", false);
+    G.set("#bubble", { opacity: 0 });
+    showRound(p.round).then(() => { showStep(p); schedule(p); });
+  } else {
+    showStep(p);
+    schedule(p);
+  }
+}
+
+function schedule(p) {
+  clearTimeout(timer);
+  if (!playing) return;
+  if (p.kind === "decision") { setPlaying(false); return; }
+  const ms = p.kind === "call" ? 4200 + V.scores[p.key].ref_call.length * 35 : 2600 + p.jab.length * 45;
+  timer = setTimeout(() => go(i + 1), ms);
+}
+
+function setPlaying(v) {
+  playing = v;
+  $("play").setAttribute("aria-label", v ? "Pause replay" : "Play replay");
+  $("playIcon").innerHTML = v ? '<path d="M7 5h4v14H7zM13 5h4v14h-4z"/>' : '<path d="M7 4v16l13-8z"/>';
+  if (v) { if (seq[i].kind === "decision") go(0, false); else schedule(seq[i]); } else clearTimeout(timer);
+}
+
+$("prev").onclick = () => go(i - 1, true);
+$("next").onclick = () => go(i + 1, true);
+$("play").onclick = () => setPlaying(!playing);
+addEventListener("keydown", (e) => {
+  if (e.target.closest("input,textarea")) return;
+  if (e.key === "ArrowRight") go(i + 1, true);
+  else if (e.key === "ArrowLeft") go(i - 1, true);
+  else if (e.key === " " && !e.target.closest("button")) { e.preventDefault(); setPlaying(!playing); }
+});
+
+renderCard();
+renderScorecard();
+setPlaying(playing);
+go(0, false);
+}
+</script>

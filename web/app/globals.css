@@ -1,0 +1,38 @@
+/* "Arena" theme — design-system/sf-food-fights-arena/MASTER.md */
+:root {
+  --bg: #07070a;
+  --surface: #101016;
+  --surface-2: #17171f;
+  --glass: rgba(14, 14, 19, 0.72);
+  --line: rgba(255, 255, 255, 0.08);
+  --line-strong: rgba(255, 255, 255, 0.16);
+  --text: #f4f2ee;
+  --muted: #a1a1aa;
+  --red: #ef4444;
+  --red-text: #f87171;
+  --blue: #3b82f6;
+  --blue-text: #60a5fa;
+  --gold: #eab308;
+  --gold-text: #facc15;
+  --radius: 14px;
+  --arena: var(--bg);
+  /* legacy names used by the fight HUD */
+  --paper: var(--text);
+  --ink: #0b0a0d;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--text); font: 400 16px/1.55 var(--font-text), system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+a { color: inherit; }
+button { font: inherit; }
+:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+::selection { background: rgba(234, 179, 8, 0.35); }
+.display { font-family: var(--font-display), system-ui, sans-serif; font-weight: 800; text-transform: uppercase; letter-spacing: 0.01em; line-height: 0.95; }
+.redText { color: var(--red-text); }
+.blueText { color: var(--blue-text); }
+.goldText { color: var(--gold-text); }
+.muted { color: var(--muted); }
+.mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; }
+.wrap { width: 100%; max-width: 1200px; margin: 0 auto; padding-inline: 16px; }
+@media (min-width: 768px) { .wrap { padding-inline: 32px; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }

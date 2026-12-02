@@ -1,0 +1,19 @@
+node_modules/
+.env
+results/
+tools/glb/node_modules/
+tools/glb/out/
+web/node_modules/
+web/.next/
+web/screenshots/
+.DS_Store
+# third-party skill + local Claude Code settings
+.claude/
+ui-ux-pro-max.zip
+# raw Mixamo FBX (not redistributable standalone); the converted web/public/models/boxer.glb is committed
+assets/raw/
+# local app state (run counter, correction submissions)
+web/.data/
+# internal working notes + build spec (kept local, not published)
+NOTES.md
+SF_FOOD_FIGHTS_SPEC.md
