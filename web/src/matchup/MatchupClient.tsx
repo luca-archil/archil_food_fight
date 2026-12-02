@@ -7,6 +7,7 @@ import type { MatchupView } from "@/lib/types";
 import { BehindTheFight } from "./BehindTheFight";
 import { Correction } from "./Correction";
 import { ForkBanner, WhatIf } from "./WhatIf";
+import { Share } from "./Share";
 import { EvidenceBrowser } from "./EvidenceBrowser";
 import { VerdictPanel } from "./VerdictPanel";
 import styles from "./matchup.module.css";
@@ -106,6 +107,7 @@ export function MatchupClient({ initial }: { initial: MatchupView }) {
             </button>
           </div>
           <BalancedNote view={view} />
+          <Share view={view} />
         </>
       ) : (
         <section className={styles.liveHero} aria-live="polite">
