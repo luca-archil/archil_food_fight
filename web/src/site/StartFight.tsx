@@ -2,7 +2,7 @@
 /** Start a matchup. Curated list (spec §14) once it exists; free text until then. Runs need the server switch on. */
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { SignInButtons, useMe } from "./auth";
+import { RunsLeft, SignInButtons, useMe } from "./auth";
 import styles from "./site.module.css";
 
 type Curated = { category: string; restaurants: string[] }[];
@@ -84,12 +84,13 @@ export function StartFight({ curated }: { curated: Curated }) {
           {busy ? "Booking the ring…" : "Start the fight"}
         </button>
       )}
+      <RunsLeft me={me} />
       <p className={styles.hint} role={error ? "alert" : undefined}>
         {error ??
           (enabled === false
             ? "New fights are paused on this server right now. Explore past fights meanwhile."
-            : signedIn && left !== null
-            ? `${left} of your ${me!.usage!.user_cap} fights left today. Places that have fought before reuse their research, so their fights are faster.`
+            : signedIn
+            ? "Places that have fought before reuse their research, so their fights are faster."
             : "Leave the focus blank for an overall showdown. Places that have fought before reuse their research, so their fights are faster and cheaper.")}
       </p>
     </form>

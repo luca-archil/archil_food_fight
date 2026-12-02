@@ -3,10 +3,10 @@
  * Disk credentials (ARCHIL_API_KEY) never leave this module; the browser only sees MatchupView JSON.
  */
 import { archil, getJson, getText } from "../../../src/lib/archil.js";
-import { listFights, type FightEntry } from "../../../src/registry/registry.js";
+import { getUser, listFights, type FightEntry } from "../../../src/registry/registry.js";
 import type { Disk } from "disk";
 import { decide } from "../lib/decide";
-import type { Claim, Criterion, ForkSummary, MatchupEvent, MatchupStatus, MatchupSummary, MatchupView, Preset, Side, Verdict } from "../lib/types";
+import type { Claim, Criterion, ForkSummary, MatchupEvent, MatchupStatus, MatchupSummary, MatchupView, Preset, RunBy, Side, Verdict } from "../lib/types";
 
 // The index lives on the registry disk (sff-registry: fights/<id>.json), shared by the CLI and every web server.
 export async function readIndex(): Promise<FightEntry[]> {
@@ -39,7 +39,19 @@ export async function getMatchup(diskId: string): Promise<MatchupView> {
   return view;
 }
 
-type RawMatchup = { id: string; category: string; restaurant_a: string; restaurant_b: string; created_at: string };
+type RawMatchup = { id: string; category: string; restaurant_a: string; restaurant_b: string; created_at: string; created_by?: string };
+
+/**
+ * Public attribution is opt-in: only people who connected their own Archil disk (sent a fight to it) get their name
+ * on the fights and what-ifs they run. Everyone else stays anonymous.
+ */
+async function runBy(login: string | undefined): Promise<RunBy | undefined> {
+  if (!login || login === "cli") return undefined;
+  const u = await getUser(login).catch(() => null);
+  if (!u?.connected_at) return undefined;
+  const gh = u.provider === "github";
+  return { login, provider: u.provider, avatar: gh ? `https://github.com/${encodeURIComponent(login)}.png?size=64` : undefined, profile: gh ? `https://github.com/${encodeURIComponent(login)}` : undefined };
+}
 type RawRubric = { criteria: Criterion[]; presets: Record<string, Preset> };
 type RawClaim = Omit<Claim, "source"> & { validation?: string; task?: string };
 
@@ -72,7 +84,17 @@ async function loadMatchup(diskId: string): Promise<MatchupView> {
 
   // Claims: while live, read the per-task claim files directly; once compiled, use the registry (has validation).
   let raw: RawClaim[] = registry?.claims ?? [];
-  if (!registry) raw = (await Promise.all(files.filter((f) => f.key.endsWith(".claims.json")).map((f) => getJson<RawClaim[] | { claims: RawClaim[] }>(disk, f.key)))).flatMap((x) => (Array.isArray(x) ? x : (x?.claims ?? [])));
+  if (!registry) {
+    // Live run: read each task's claims file. Claims get their ids when compiled for the judge (<task>-c<n>); give
+    // them the same ids now so the page has stable, unique keys while the fight is in progress.
+    const files_ = await Promise.all(files.filter((f) => f.key.endsWith(".claims.json")).map((f) => getJson<{ task_id?: string; side?: Side; claims?: RawClaim[] } | RawClaim[]>(disk, f.key).then((x) => ({ key: f.key, x })).catch(() => ({ key: f.key, x: null }))));
+    raw = files_.flatMap(({ key, x }) => {
+      const list = Array.isArray(x) ? x : (x?.claims ?? []);
+      const task = (!Array.isArray(x) && x?.task_id) || key.split("/").pop()!.replace(".claims.json", "");
+      const side = ((!Array.isArray(x) && x?.side) || task.slice(0, 1)) as Side;
+      return list.map((c, n) => ({ ...c, id: c.id ?? `${task}-c${n + 1}`, side: c.side ?? side }));
+    });
+  }
   const claims: Claim[] = raw
     .filter((c) => !c.validation || c.validation === "valid")
     .map((c) => ({ id: c.id, side: c.side, criterion: c.criterion, stance: c.stance, jab: c.jab, claim: c.claim, quote: c.quote, url: c.url, source: host(c.url), source_date: c.source_date ?? null }));
@@ -107,6 +129,7 @@ async function loadMatchup(diskId: string): Promise<MatchupView> {
     tasks: tasks.sort((x, y) => x.id.localeCompare(y.id)),
     finished,
     forks: await listForks(disk, listing.objects.map((o) => o.key)),
+    run_by: await runBy(m.created_by),
     fetched_at: new Date().toISOString(),
   };
 }
@@ -196,6 +219,7 @@ export async function getFork(diskId: string, name: string): Promise<MatchupView
     files: listing.objects.filter((o) => !o.key.endsWith("/") && !/\/log\/agents\//.test(o.key)).map((o) => ({ key: o.key.slice(base.length + 1), size: o.size })),
     finished: fork.status === "judged" || fork.status === "failed",
     fork,
+    run_by: await runBy(fork.forked_by),
     fetched_at: new Date().toISOString(),
   };
 }

@@ -51,11 +51,18 @@ export function Deliver({ view }: { view: MatchupView }) {
     <div className={styles.deliver}>
       <h2 className={`display ${styles.h2}`}>Take this fight home</h2>
       <div className={styles.deliverBody}>
-        <p className="muted">
-          You get the whole fight on a disk in your Archil account (free to create): every claim with its quote and source link, both
-          corners&rsquo; cases and rebuttals, the verdict, the what-ifs and the full event log, plus a checkpoint. Saved copies of the
-          source articles stay with us &mdash; follow the links instead.
-        </p>
+        <ul className={styles.perks}>
+          <li>
+            <b>+{me?.usage?.bonus ?? 5} runs a day</b>, from the first fight you send
+          </li>
+          <li>
+            <b>Your name on the fights you run</b> &mdash; &ldquo;Run by @you&rdquo; on the page and the share cards (only once you&rsquo;ve connected)
+          </li>
+          <li>
+            <b>The whole fight, yours to keep</b>: every claim with its quote and link, both cases and rebuttals, the verdict, what-ifs and the
+            event log, checkpointed on your disk. (Saved copies of source articles stay with us.)
+          </li>
+        </ul>
         <details className={styles.fold} open={!!st}>
           <summary>Send it to my disk (3 steps)</summary>
         <ol className={styles.steps}>

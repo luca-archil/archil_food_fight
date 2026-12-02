@@ -126,7 +126,7 @@ function Card({ v, portrait }: { v: MatchupView; portrait: boolean }) {
       )}
 
       <div style={{ display: "flex", marginTop: portrait ? 32 : 18, fontSize: portrait ? 24 : 18, color: C.muted }}>
-        AI agents argued it out from cited sources
+        AI agents argued it out from cited sources{v.run_by ? ` · ${v.fork ? "what-if" : "run"} by @${v.run_by.login}` : ""}
       </div>
     </div>
   );
@@ -203,7 +203,7 @@ function TaleOfTheTape({ v }: { v: MatchupView }) {
         {corner("b")}
       </div>
 
-      <div style={{ display: "flex", justifyContent: "center", fontSize: 18, color: C.muted }}>AI agents argued it out from cited sources · judged round by round</div>
+      <div style={{ display: "flex", justifyContent: "center", fontSize: 18, color: C.muted }}>AI agents argued it out from cited sources · judged round by round{v.run_by ? ` · ${v.fork ? "what-if" : "run"} by @${v.run_by.login}` : ""}</div>
     </div>
   );
 }

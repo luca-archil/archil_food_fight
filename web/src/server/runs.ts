@@ -27,7 +27,7 @@ export async function startMatchup(user: User | null, input: { a: string; b: str
   // "yank sing" → "Yank Sing"; names typed with capitals elsewhere ("A16", "McDonald's") are kept as typed.
   const title = (s: string) => (s === s.toLowerCase() ? s.replace(/(^|[\s-])(\p{L})/gu, (_, sp, c) => sp + c.toUpperCase()) : s);
   const a = title(clean(input.a)), b = title(clean(input.b));
-  const category = clean(input.category) || "Overall"; // optional: what the fight is about
+  const category = clean(input.category).replace(/[.,!\s]+$/, "") || "Overall"; // optional: what the fight is about
   if (!a || !b) return { ok: false, status: 400, error: "Pick two restaurants." };
   if (a.toLowerCase() === b.toLowerCase()) return { ok: false, status: 400, error: "A restaurant can't fight itself." };
   if (!runsEnabled()) return { ok: false, status: 403, error: "New fights are paused right now — explore past fights instead." };

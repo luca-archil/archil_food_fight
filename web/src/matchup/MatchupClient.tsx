@@ -79,6 +79,7 @@ export function MatchupClient({ initial }: { initial: MatchupView }) {
             <h1 className="display">
               <span className="redText">{view.a}</span> <span className={styles.vs}>vs</span> <span className="blueText">{view.b}</span>
             </h1>
+            {view.run_by && <RunByChip view={view} />}
           </div>
           {live ? (
             <span className={styles.liveBadge}>
@@ -153,5 +154,25 @@ export function MatchupClient({ initial }: { initial: MatchupView }) {
         <Correction disk={view.disk} />
       </div>
     </main>
+  );
+}
+
+/** "Run by @login" — shown only for people who connected their own Archil disk (their opt-in to attribution). */
+function RunByChip({ view }: { view: MatchupView }) {
+  const r = view.run_by!;
+  const inner = (
+    <>
+      {r.avatar && <img src={r.avatar} alt="" width={24} height={24} />}
+      <span>
+        {view.fork ? "What-if by" : "Run by"} <b>@{r.login}</b>
+      </span>
+    </>
+  );
+  return r.profile ? (
+    <a className={styles.runBy} href={r.profile} target="_blank" rel="noopener noreferrer">
+      {inner}
+    </a>
+  ) : (
+    <span className={styles.runBy}>{inner}</span>
   );
 }

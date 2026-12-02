@@ -6,7 +6,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { SignInButtons, useMe } from "@/site/auth";
+import { RunsLeft, SignInButtons, useMe } from "@/site/auth";
 import { sideName } from "@/lib/toSource";
 import type { MatchupView } from "@/lib/types";
 import styles from "./matchup.module.css";
@@ -109,6 +109,7 @@ export function WhatIf({ view }: { view: MatchupView }) {
             {busy ? "Branching the disk…" : "Run the what-if"}
           </button>
         )}
+        <RunsLeft me={me} />
         <p className={styles.hint} role={error ? "alert" : undefined}>
           {error ?? (enabled === false ? "Forks are paused on this server right now." : "Research is reused, so a what-if is a fraction of a full fight.")}
         </p>

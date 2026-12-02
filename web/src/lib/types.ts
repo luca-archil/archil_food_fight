@@ -41,7 +41,10 @@ export type Verdict = {
 
 export type MatchupEvent = { ts: string; agent: string; role?: string; type: string; [k: string]: unknown };
 
+export type RunBy = { login: string; provider: string; avatar?: string; profile?: string };
+
 export type ForkSummary = {
+  forked_by?: string;
   name: string;
   parent_disk: string;
   from: "research_done" | "rebuttals_done";
@@ -90,5 +93,7 @@ export type MatchupView = MatchupSummary & {
   forks: ForkSummary[];
   /** set when this view IS a fork: the parent's claims with the fork's own verdict, cases and events */
   fork?: ForkSummary;
+  /** who ran this fight (or this what-if) — present only if they connected their own Archil disk (opt-in) */
+  run_by?: RunBy;
   fetched_at: string;
 };

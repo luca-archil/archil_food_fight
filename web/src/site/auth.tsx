@@ -9,7 +9,7 @@ export type Me = {
   admin: boolean;
   providers: { github: boolean; dev: boolean };
   runs_enabled: boolean;
-  usage: { user: number; total: number; user_cap: number; global_cap: number } | null;
+  usage: { user: number; total: number; user_cap: number; global_cap: number; base_cap: number; bonus: number; connected: boolean } | null;
 };
 
 export function useMe() {
@@ -59,6 +59,11 @@ export function AuthMenu() {
     <span className={styles.who}>
       {me.user.avatar ? <img src={me.user.avatar} alt="" width={28} height={28} className={styles.avatar} /> : <i className={styles.avatarDot} aria-hidden />}
       <span className={styles.whoName}>{me.user.login}</span>
+      {me.usage && (
+        <span className={styles.runsLeft} title={me.usage.connected ? "Runs left today (connected: +bonus)" : "Runs left today — connect your Archil disk for more"}>
+          {Math.max(0, me.usage.user_cap - me.usage.user)} left
+        </span>
+      )}
       {me.admin && (
         <a href="/admin" className={styles.whoLink}>
           Admin
@@ -67,6 +72,29 @@ export function AuthMenu() {
       <form method="post" action={`/api/auth/signout?next=${next}`}>
         <button className={styles.whoLink}>Sign out</button>
       </form>
+    </span>
+  );
+}
+
+/** "2 of 3 runs left today · connect your Archil disk for +5" — shown wherever a run can be started. */
+export function RunsLeft({ me }: { me: Me | null }) {
+  const u = me?.usage;
+  if (!me?.user || !u) return null;
+  const left = Math.max(0, u.user_cap - u.user);
+  return (
+    <span className={styles.runsLine}>
+      <b>
+        {left} of {u.user_cap}
+      </b>{" "}
+      runs left today
+      {u.connected ? (
+        <span className="muted"> · includes +{u.bonus} for connecting your Archil disk</span>
+      ) : (
+        <span className="muted">
+          {" "}
+          · <b className={styles.gold}>+{u.bonus} a day</b> when you connect your Archil disk (send any fight to it — &ldquo;Take it home&rdquo; on a fight page)
+        </span>
+      )}
     </span>
   );
 }

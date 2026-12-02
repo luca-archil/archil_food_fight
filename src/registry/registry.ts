@@ -82,3 +82,32 @@ export async function listRestaurants(): Promise<RestaurantEntry[]> {
   const keys = (await reg.listObjects("restaurants/", { recursive: true })).objects.map((o) => o.key).filter((k) => k.endsWith(".json"));
   return (await Promise.all(keys.map((k) => getJson<RestaurantEntry>(reg, k)))).filter((x): x is RestaurantEntry => !!x);
 }
+
+// ---- people (users/<login>.json): sign-ins + whether they've connected their own Archil disk ----
+export type UserRecord = {
+  login: string;
+  provider: string;
+  first_seen: string;
+  last_seen: string;
+  sign_ins: number;
+  /** set when the person first sent a fight to their own Archil disk: unlocks bonus runs + public attribution */
+  connected_at?: string;
+  connected_disks?: string[];
+};
+
+export const userKey = (login: string) => `users/${login.replace(/[^A-Za-z0-9_.-]/g, "_").slice(0, 60)}.json`;
+
+export async function getUser(login: string): Promise<UserRecord | null> {
+  return getJson<UserRecord>(await registryDisk(), userKey(login));
+}
+
+export async function putUser(u: UserRecord) {
+  await putJson(await registryDisk(), userKey(u.login), u);
+}
+
+/** Called after a successful delivery: the person has a working Archil account. */
+export async function markConnected(login: string, disk: string) {
+  const now = new Date().toISOString();
+  const u = (await getUser(login)) ?? { login, provider: login.startsWith("dev-") ? "dev" : "github", first_seen: now, last_seen: now, sign_ins: 0 };
+  await putUser({ ...u, connected_at: u.connected_at ?? now, connected_disks: [...new Set([...(u.connected_disks ?? []), disk])] });
+}

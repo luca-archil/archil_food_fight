@@ -12,7 +12,7 @@
 import { parseArgs } from "node:util";
 import { archil, getJson, MNT, putJson, REGION, sh, shq } from "../src/lib/archil.js";
 import { createAgentSandbox, destroySandbox } from "../src/agents/sandbox.js";
-import { registryDisk } from "../src/registry/registry.js";
+import { markConnected, registryDisk } from "../src/registry/registry.js";
 import type { Matchup } from "../src/matchup/plan.js";
 
 const { values: a } = parseArgs({ options: { disk: { type: "string" }, to: { type: "string" }, id: { type: "string" }, by: { type: "string", default: "cli" } } });
@@ -88,6 +88,8 @@ try {
   const checkpoint = ck.stdout.match(/Checkpoint '([^']+)' created/)?.[1];
   await sh(sb, `archil unmount ${THEIRS}`);
   Object.assign(rec, { status: "delivered", folder, checkpoint, files, bytes });
+  // A delivery proves a working Archil account: bonus runs + their name on the fights they run.
+  if (a.by && a.by !== "cli") await markConnected(a.by, a.to!).catch((e) => console.error(`could not mark connected: ${e}`));
   console.log(`delivered ${files} files (${(bytes / 1024).toFixed(0)} KB) to ${a.to}:${folder}${checkpoint ? ` · checkpoint ${checkpoint}` : ""}`);
 } catch (e) {
   rec.status = "failed";

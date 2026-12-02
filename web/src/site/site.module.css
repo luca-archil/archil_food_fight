@@ -157,3 +157,6 @@
 .whoLink:hover { color: var(--text); }
 .signinBox { display: grid; gap: 10px; padding: 14px; border-radius: 12px; border: 1px dashed var(--line-strong); color: #d4d4d8; font-size: 15px; }
 @media (max-width: 560px) { .whoName { display: none; } }
+.runsLeft { padding: 2px 9px; border-radius: 999px; background: rgba(234, 179, 8, 0.14); color: var(--gold-text); font: 600 13px var(--font-text); white-space: nowrap; }
+.runsLine { display: block; font-size: 14px; color: #d4d4d8; }
+.gold { color: var(--gold-text); font-weight: 600; }

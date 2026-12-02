@@ -316,3 +316,10 @@
 .table { width: 100%; border-collapse: collapse; font-size: 14px; }
 .table th, .table td { padding: 8px 10px; border-top: 1px solid var(--line); text-align: left; white-space: nowrap; }
 .table th { color: var(--muted); font-weight: 600; font-size: 13px; }
+
+.perks { display: grid; gap: 6px; margin: 0; padding-left: 20px; font-size: 15px; color: #d4d4d8; }
+.perks b { color: var(--text); }
+.runBy { display: inline-flex; align-items: center; gap: 8px; margin-top: 8px; font-size: 14px; color: var(--muted); text-decoration: none; }
+.runBy img { border-radius: 50%; border: 1px solid var(--line-strong); }
+.runBy b { color: var(--text); font-weight: 600; }
+a.runBy:hover b { color: var(--gold-text); }
