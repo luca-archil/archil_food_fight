@@ -37,7 +37,7 @@ const name = (v: MatchupView, s: Side | "draw" | undefined) => (s === "a" ? v.a 
 /** PNG response for a fight (or a fork view) in either layout. */
 export async function verdictCard(v: MatchupView, layout: "landscape" | "portrait") {
   const size = layout === "portrait" ? PORTRAIT : LANDSCAPE;
-  return new ImageResponse(<Card v={v} portrait={layout === "portrait"} />, { ...size, fonts: await loadFonts() });
+  return new ImageResponse(layout === "portrait" ? <Card v={v} portrait /> : <TaleOfTheTape v={v} />, { ...size, fonts: await loadFonts() });
 }
 
 function Card({ v, portrait }: { v: MatchupView; portrait: boolean }) {
@@ -126,8 +126,84 @@ function Card({ v, portrait }: { v: MatchupView; portrait: boolean }) {
       )}
 
       <div style={{ display: "flex", marginTop: portrait ? 32 : 18, fontSize: portrait ? 24 : 18, color: C.muted }}>
-        AI agents argued it out from cited sources · the agents&rsquo; verdict, not gospel
+        AI agents argued it out from cited sources
       </div>
+    </div>
+  );
+}
+
+/**
+ * Wide card (1200×630) as a boxing "tale of the tape": red corner left, blue corner right, rounds compared down the
+ * middle (red score | round | blue score), the winner crowned in gold, the loser dimmed.
+ */
+function TaleOfTheTape({ v }: { v: MatchupView }) {
+  const verdict = v.verdict;
+  const w = (v.presets.balanced ?? Object.values(v.presets)[0])?.weights ?? {};
+  const d = verdict ? decide(verdict, w) : null;
+  const names = Object.fromEntries(v.criteria.map((c) => [c.key, c.name]));
+  const rounds = verdict ? verdict.contested.filter((k) => verdict.scores[k]).map((k) => ({ k, name: names[k] ?? k, a: verdict.scores[k].a, b: verdict.scores[k].b })) : [];
+  const focus = v.category && v.category !== "Overall" ? v.category : "Head to head";
+  const size = (n: string) => (n.length > 18 ? 46 : n.length > 12 ? 56 : 70);
+  const rowFs = rounds.length > 5 ? 22 : 25;
+  // never cut mid-word: trim at a word boundary and add an ellipsis
+  const fit = (t: string, n: number) => (t.length <= n ? t : `${t.slice(0, t.lastIndexOf(" ", n)).trim()}…`);
+  const top = v.fork ? `What if… ${fit(v.fork.instruction, 60)}` : `SF Food Fights · ${fit(focus, 56)}`;
+
+  const corner = (side: Side) => {
+    const won = d?.winner === side;
+    const lost = d && d.winner !== "draw" && !won;
+    const color = side === "a" ? C.red : C.blue;
+    return (
+      <div style={{ display: "flex", flexDirection: "column", alignItems: side === "a" ? "flex-start" : "flex-end", width: 330, opacity: lost ? 0.5 : 1 }}>
+        <div style={{ display: "flex", fontSize: 18, fontWeight: 600, letterSpacing: 5, color: C.muted, textTransform: "uppercase" }}>{side === "a" ? "Red corner" : "Blue corner"}</div>
+        <div style={{ display: "flex", marginTop: 6, fontFamily: "Barlow Condensed", fontWeight: 800, fontSize: size(v[side]), lineHeight: 0.95, textTransform: "uppercase", color, textAlign: side === "a" ? "left" : "right" }}>{v[side]}</div>
+        {d && (
+          <div style={{ display: "flex", marginTop: 14, fontFamily: "Barlow Condensed", fontWeight: 800, fontSize: 64, lineHeight: 1, color: won ? C.text : C.muted }}>{(side === "a" ? d.a : d.b).toFixed(2)}</div>
+        )}
+        {won && (
+          <div style={{ display: "flex", marginTop: 12, padding: "6px 16px", borderRadius: 999, background: C.gold, color: "#0b0a0d", fontFamily: "Barlow Condensed", fontWeight: 800, fontSize: 24, letterSpacing: 3, textTransform: "uppercase" }}>
+            {v.fork ? (v.fork.flipped ? "Flipped · winner" : "Holds · winner") : "Winner"}
+          </div>
+        )}
+      </div>
+    );
+  };
+
+  return (
+    <div
+      style={{
+        width: "100%",
+        height: "100%",
+        display: "flex",
+        flexDirection: "column",
+        padding: "40px 56px",
+        background: C.bg,
+        backgroundImage: "linear-gradient(90deg, rgba(239,68,68,0.32) 0%, rgba(239,68,68,0) 38%, rgba(59,130,246,0) 62%, rgba(59,130,246,0.32) 100%), radial-gradient(circle at 50% -20%, rgba(255,241,214,0.16), transparent 55%)",
+        color: C.text,
+        fontFamily: "Barlow",
+      }}
+    >
+      {/* top line */}
+      <div style={{ display: "flex", justifyContent: "center", fontSize: top.length > 46 ? 16 : 20, fontWeight: 600, letterSpacing: top.length > 46 ? 3 : 6, color: C.gold, textTransform: "uppercase" }}>
+        {top}
+      </div>
+
+      {/* corners + tale of the tape */}
+      <div style={{ display: "flex", flex: 1, alignItems: "center", justifyContent: "space-between", marginTop: 18 }}>
+        {corner("a")}
+        <div style={{ display: "flex", flexDirection: "column", width: 380, borderRadius: 18, border: `1px solid ${C.line}`, background: "rgba(10,10,14,0.78)", padding: "10px 0" }}>
+          {rounds.map((r, i) => (
+            <div key={r.k} style={{ display: "flex", alignItems: "center", padding: "7px 22px", borderTop: i ? `1px solid ${C.line}` : "none" }}>
+              <div style={{ display: "flex", width: 44, justifyContent: "flex-start", fontFamily: "Barlow Condensed", fontWeight: 800, fontSize: rowFs + 8, color: r.a > r.b ? C.red : C.muted }}>{r.a}</div>
+              <div style={{ display: "flex", flex: 1, justifyContent: "center", fontSize: rowFs - 6, fontWeight: 600, letterSpacing: 3, color: C.text, textTransform: "uppercase" }}>{r.name}</div>
+              <div style={{ display: "flex", width: 44, justifyContent: "flex-end", fontFamily: "Barlow Condensed", fontWeight: 800, fontSize: rowFs + 8, color: r.b > r.a ? C.blue : C.muted }}>{r.b}</div>
+            </div>
+          ))}
+        </div>
+        {corner("b")}
+      </div>
+
+      <div style={{ display: "flex", justifyContent: "center", fontSize: 18, color: C.muted }}>AI agents argued it out from cited sources · judged round by round</div>
     </div>
   );
 }
