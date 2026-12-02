@@ -2,6 +2,7 @@
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { makeSession, safeNext, sessionCookie } from "@/server/auth";
+import { recordSignIn } from "@/server/limits";
 
 export async function GET(req: Request) {
   const url = new URL(req.url);
@@ -24,6 +25,7 @@ export async function GET(req: Request) {
   );
   if (!gh?.login) return fail("profile");
 
+  await recordSignIn(gh.login, "github").catch(() => {}); // admin funnel; never blocks sign-in
   const res = NextResponse.redirect(new URL(next, url.origin));
   res.cookies.set(sessionCookie(await makeSession({ login: gh.login, name: gh.name ?? undefined, avatar: gh.avatar_url, provider: "github" })));
   res.cookies.delete("sff_oauth_state");

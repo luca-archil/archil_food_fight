@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { currentUser, isAdmin } from "@/server/auth";
-import { GLOBAL_DAILY, USER_DAILY, usageList } from "@/server/limits";
+import { funnel, GLOBAL_DAILY, USER_DAILY, usageList } from "@/server/limits";
 import { getMatchup } from "@/server/matchups";
 import { runsEnabled } from "@/server/runs";
 import { SiteFooter, SiteHeader } from "@/site/SiteHeader";
@@ -17,7 +17,7 @@ const when = (iso?: string) => (iso ? new Date(iso).toLocaleString("en-US", { mo
 
 export default async function Admin() {
   if (!isAdmin(await currentUser())) notFound();
-  const [usage, fights] = await Promise.all([usageList(), listFights()]);
+  const [usage, fights, fun] = await Promise.all([usageList(), listFights(), funnel()]);
   const views = await Promise.all(fights.map((f) => getMatchup(f.disk).catch(() => null)));
   const forks = views.flatMap((v) => (v ? v.forks.map((f) => ({ ...f, fight: `${v.a} vs ${v.b}` })) : []));
   const fightSpend = fights.reduce((s, f) => s + (f.cost_usd ?? 0), 0);
@@ -49,6 +49,55 @@ export default async function Admin() {
             </div>
           ))}
         </div>
+
+        <section className={styles.feed}>
+          <h3 className="display">Activation funnel</h3>
+          <ol className={styles.funnel}>
+            {fun.steps.map((s, i) => (
+              <li key={s.label}>
+                <b>{s.n}</b> {s.label}
+                {i > 0 && fun.steps[0].n > 0 && <span className="muted"> · {Math.round((s.n / fun.steps[0].n) * 100)}% of sign-ins</span>}
+              </li>
+            ))}
+          </ol>
+          <p className="muted" style={{ fontSize: 14 }}>
+            {fun.disks} distinct Archil disk{fun.disks === 1 ? "" : "s"} received a fight. A delivery means the person made a disk and a token in
+            their own Archil account.
+          </p>
+          <div className={styles.tableWrap}>
+            <table className={styles.table}>
+              <thead>
+                <tr>
+                  <th>Person</th>
+                  <th>First seen</th>
+                  <th>Last seen</th>
+                  <th>Fights</th>
+                  <th>What-ifs</th>
+                  <th>Deliveries</th>
+                  <th>Their disks</th>
+                </tr>
+              </thead>
+              <tbody>
+                {fun.rows.map((r) => (
+                  <tr key={r.login}>
+                    <td>
+                      <b>{r.login}</b> <span className="muted">{r.person?.provider ?? ""}</span>
+                    </td>
+                    <td>{when(r.person?.first_seen)}</td>
+                    <td>{when(r.person?.last_seen)}</td>
+                    <td>{r.fights}</td>
+                    <td>{r.whatifs}</td>
+                    <td>
+                      {r.delivered}
+                      {r.tried > r.delivered ? <span className="muted"> ({r.tried - r.delivered} failed)</span> : ""}
+                    </td>
+                    <td className="mono">{r.disks.join(", ") || "—"}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
 
         <section className={styles.feed}>
           <h3 className="display">Today&rsquo;s runs</h3>

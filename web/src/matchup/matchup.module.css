@@ -308,3 +308,11 @@
 /* sections share one look: no boxed What-if panel */
 .whatIf { margin-top: 0; padding: 0; border: 0; background: none; }
 .whatIfHead h2 { font-size: clamp(28px, 3.4vw, 38px); }
+
+/* admin funnel */
+.funnel { display: grid; gap: 4px; margin: 6px 0 8px; padding: 0; list-style: none; font-size: 15px; }
+.funnel b { display: inline-block; min-width: 36px; font: 800 22px var(--font-display); color: var(--gold-text); }
+.tableWrap { overflow-x: auto; }
+.table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.table th, .table td { padding: 8px 10px; border-top: 1px solid var(--line); text-align: left; white-space: nowrap; }
+.table th { color: var(--muted); font-weight: 600; font-size: 13px; }

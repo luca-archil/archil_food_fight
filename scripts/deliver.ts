@@ -72,6 +72,8 @@ try {
     `bytes=$(xargs -0 -r cat < /tmp/files | wc -c)`,
     `xargs -0 -r cp --parents -t "$dest" < /tmp/files`,
     `printf '%s' ${shq(readme)} > "$dest/README.md"`,
+    // marker: who sent which fight here, and when (lets a disk's owner — or an internal count — recognize deliveries)
+    `printf '%s' ${shq(JSON.stringify({ source: "sf-food-fights", delivery_id: a.id, by: a.by, fight_id: m.id, fight: `${m.restaurant_a} vs ${m.restaurant_b}`, from_disk: a.disk, delivered_at: new Date().toISOString() }, null, 2))} > "$dest/.delivered.json"`,
     `archil sync ${THEIRS}`,
     `echo "files=$n bytes=$bytes"`,
   ].join("\n");

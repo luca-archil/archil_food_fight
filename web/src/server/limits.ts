@@ -56,3 +56,60 @@ export function rateLimit(key: string, perMinute = 6): boolean {
 }
 
 export const clientIp = (req: Request) => req.headers.get("x-forwarded-for")?.split(",")[0].trim() || req.headers.get("x-real-ip") || "local";
+
+// ---- people + activation funnel (admin) ----
+export type Person = { login: string; provider: string; first_seen: string; last_seen: string; sign_ins: number };
+
+/** One file per person on the registry disk (users/<login>.json), updated on every sign-in. */
+export async function recordSignIn(login: string, provider: string) {
+  const reg = await registryDisk();
+  const key = `users/${safe(login)}.json`;
+  const now = new Date().toISOString();
+  const prev = (await reg.headObject(key)) ? (JSON.parse(new TextDecoder().decode(await reg.getObject(key))) as Person) : null;
+  await putJson(reg, key, { login, provider, first_seen: prev?.first_seen ?? now, last_seen: now, sign_ins: (prev?.sign_ins ?? 0) + 1 });
+}
+
+async function readAll<T>(prefix: string): Promise<T[]> {
+  const reg = await registryDisk();
+  const objs = (await reg.listObjects(prefix, { recursive: true })).objects.filter((o) => o.key.endsWith(".json"));
+  return Promise.all(objs.map(async (o) => JSON.parse(new TextDecoder().decode(await reg.getObject(o.key))) as T));
+}
+
+/**
+ * Signed in → started a fight or what-if → tried "take it home" → delivered to their own Archil disk.
+ * A successful delivery is the best signal someone has a working Archil account (they made a disk and a token).
+ */
+export async function funnel() {
+  const [people, runs, deliveries] = await Promise.all([
+    readAll<Person>("users/"),
+    readAll<{ login: string; kind: string; at: string }>("usage/"),
+    readAll<{ by: string; status: string; to_disk: string; started_at: string }>("deliveries/"),
+  ]);
+  const byPerson = new Map<string, { person?: Person; fights: number; whatifs: number; tried: number; delivered: number; disks: Set<string> }>();
+  const row = (login: string) => {
+    let r = byPerson.get(login);
+    if (!r) byPerson.set(login, (r = { fights: 0, whatifs: 0, tried: 0, delivered: 0, disks: new Set() }));
+    return r;
+  };
+  for (const p of people) row(p.login).person = p;
+  for (const u of runs) u.kind === "fork" ? row(u.login).whatifs++ : row(u.login).fights++;
+  for (const d of deliveries) {
+    const r = row(d.by);
+    r.tried++;
+    if (d.status === "delivered") {
+      r.delivered++;
+      r.disks.add(d.to_disk);
+    }
+  }
+  const rows = [...byPerson.entries()].map(([login, r]) => ({ login, ...r, disks: [...r.disks] }));
+  return {
+    steps: [
+      { label: "Signed in", n: rows.filter((r) => r.person).length },
+      { label: "Started a fight or what-if", n: rows.filter((r) => r.fights + r.whatifs > 0).length },
+      { label: "Tried “take it home”", n: rows.filter((r) => r.tried > 0).length },
+      { label: "Delivered to their own Archil disk", n: rows.filter((r) => r.delivered > 0).length },
+    ],
+    disks: new Set(rows.flatMap((r) => r.disks)).size,
+    rows: rows.sort((x, y) => (y.person?.last_seen ?? "").localeCompare(x.person?.last_seen ?? "")),
+  };
+}
