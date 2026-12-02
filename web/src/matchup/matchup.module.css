@@ -206,3 +206,16 @@
 .share { display: flex; flex-wrap: wrap; gap: 8px; }
 .share a.ghostBtn { display: inline-flex; align-items: center; text-decoration: none; }
 .signinRow { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+
+/* ---- take this fight home (deliver to the user's Archil disk) ---- */
+.deliver { margin-top: 18px; border-radius: var(--radius); border: 1px solid var(--line); background: var(--surface); }
+.deliver summary { cursor: pointer; padding: 16px 20px; min-height: 44px; }
+.deliver summary .display { font-size: 24px; }
+.deliverBody { display: grid; gap: 12px; padding: 0 20px 20px; }
+.deliverBody > p { margin: 0; max-width: 72ch; font-size: 15px; }
+.steps { margin: 0; padding-left: 20px; display: grid; gap: 6px; font-size: 15px; color: #d4d4d8; }
+.deliverFields { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+@media (max-width: 640px) { .deliverFields { grid-template-columns: 1fr; } }
+.delivered { padding: 14px; border-radius: 12px; border: 1px solid rgba(74, 222, 128, 0.4); background: rgba(74, 222, 128, 0.06); }
+.delivered p { margin: 0 0 8px; }
+.code { margin: 0; padding: 12px 14px; border-radius: 10px; background: var(--bg); border: 1px solid var(--line); overflow-x: auto; font: 13px/1.6 ui-monospace, Menlo, monospace; color: #e4e4e7; }

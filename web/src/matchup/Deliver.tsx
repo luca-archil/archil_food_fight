@@ -1,0 +1,128 @@
+"use client";
+/**
+ * "Send this fight to your Archil disk": the user creates a disk + a one-use, short-lived token in their own Archil
+ * account; we mount it once, copy the fight in (no saved article copies), checkpoint it, and forget the token.
+ */
+import { useEffect, useState } from "react";
+import { SignInButtons, useMe } from "@/site/auth";
+import type { MatchupView } from "@/lib/types";
+import styles from "./matchup.module.css";
+
+type Status = { status: "starting" | "running" | "delivered" | "failed"; folder?: string; checkpoint?: string; files?: number; bytes?: number; error?: string; to_disk?: string };
+const REGION = "aws-us-west-2";
+
+export function Deliver({ view }: { view: MatchupView }) {
+  const me = useMe();
+  const [to, setTo] = useState("");
+  const [token, setToken] = useState("");
+  const [id, setId] = useState<string | null>(null);
+  const [st, setSt] = useState<Status | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    if (!id || st?.status === "delivered" || st?.status === "failed") return;
+    const t = setInterval(async () => {
+      const r = await fetch(`/api/deliveries/${id}`, { cache: "no-store" }).catch(() => null);
+      if (r?.ok) setSt(await r.json());
+    }, 2500);
+    return () => clearInterval(t);
+  }, [id, st?.status]);
+
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    setBusy(true);
+    setError(null);
+    setSt(null);
+    const r = await fetch(`/api/matchups/${view.disk}/deliver`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ to, token }) });
+    const body = await r.json().catch(() => ({}));
+    setBusy(false);
+    setToken(""); // never keep it around in the page
+    if (r.ok && body.id) {
+      setId(body.id);
+      setSt({ status: "starting" });
+    } else setError(body.error ?? "Couldn't start the delivery.");
+  }
+
+  const done = st?.status === "delivered";
+  const mount = `archil mount ${st?.to_disk ?? to} ~/sff-fights --region ${REGION}\nls ~/sff-fights/${st?.folder ?? "sf-food-fights"}`;
+
+  return (
+    <details className={styles.deliver}>
+      <summary>
+        <span className="display">Take this fight home</span>
+        <span className="muted"> — send it to your own Archil disk</span>
+      </summary>
+      <div className={styles.deliverBody}>
+        <p className="muted">
+          You get the whole fight on a disk in your Archil account (free to create): every claim with its quote and source link, both
+          corners&rsquo; cases and rebuttals, the verdict, the what-ifs and the full event log, plus a checkpoint. Saved copies of the
+          source articles stay with us &mdash; follow the links instead.
+        </p>
+        <ol className={styles.steps}>
+          <li>
+            In your Archil console (free account), create a disk in <b>{REGION}</b>.
+          </li>
+          <li>
+            Open the disk → <b>Authorized users</b> → add a <b>token</b> with an <b>expiry of 1 hour</b> (and <b>one use</b>, if offered &mdash; we
+            mount it exactly once). Leave read-only off: we need to write the fight.
+          </li>
+          <li>Paste the disk ID and token below. The token is used for that one mount and never stored.</li>
+        </ol>
+
+        {me && !me.user ? (
+          <div className={styles.signinRow}>
+            <span className="muted">Sign in to send a fight.</span>
+            <SignInButtons me={me} />
+          </div>
+        ) : (
+          <form className={styles.forkForm} onSubmit={submit}>
+            <div className={styles.deliverFields}>
+              <label className={styles.forkField}>
+                <span>Disk ID</span>
+                <input value={to} onChange={(e) => setTo(e.target.value.trim())} placeholder="dsk-…" autoComplete="off" spellCheck={false} required />
+              </label>
+              <label className={styles.forkField}>
+                <span>Disk token</span>
+                <input type="password" value={token} onChange={(e) => setToken(e.target.value)} placeholder="1-hour token" autoComplete="off" spellCheck={false} required />
+              </label>
+            </div>
+            <button className={styles.forkBtn} disabled={busy || st?.status === "starting" || st?.status === "running"}>
+              {busy ? "Starting…" : st?.status === "starting" || st?.status === "running" ? "Delivering…" : "Send it to my disk"}
+            </button>
+          </form>
+        )}
+
+        {error && (
+          <p className={styles.hint} role="alert">
+            {error}
+          </p>
+        )}
+        {st && !done && st.status !== "failed" && (
+          <p className={styles.hint} aria-live="polite">
+            Mounting your disk and copying the fight… (about a minute)
+          </p>
+        )}
+        {st?.status === "failed" && (
+          <p className={styles.hint} role="alert">
+            {st.error ?? "The delivery failed."}
+          </p>
+        )}
+        {done && (
+          <div className={styles.delivered} aria-live="polite">
+            <p>
+              <b>Delivered.</b> {st.files} files ({Math.round((st.bytes ?? 0) / 1024)} KB) in <span className="mono">{st.folder}</span>
+              {st.checkpoint && (
+                <>
+                  , checkpoint <span className="mono">{st.checkpoint}</span>
+                </>
+              )}
+              . Explore it from your machine:
+            </p>
+            <pre className={styles.code}>{mount}</pre>
+          </div>
+        )}
+      </div>
+    </details>
+  );
+}

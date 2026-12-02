@@ -8,6 +8,7 @@ import { BehindTheFight } from "./BehindTheFight";
 import { Correction } from "./Correction";
 import { ForkBanner, WhatIf } from "./WhatIf";
 import { Share } from "./Share";
+import { Deliver } from "./Deliver";
 import { EvidenceBrowser } from "./EvidenceBrowser";
 import { VerdictPanel } from "./VerdictPanel";
 import styles from "./matchup.module.css";
@@ -145,6 +146,7 @@ export function MatchupClient({ initial }: { initial: MatchupView }) {
       </div>
 
       {!view.fork && view.status === "judged" && <WhatIf view={view} />}
+      {view.status === "judged" && <Deliver view={view} />}
 
       <Correction disk={view.disk} />
     </main>
