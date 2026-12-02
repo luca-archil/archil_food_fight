@@ -308,7 +308,12 @@ export function BehindTheFight({ view, live }: { view: MatchupView; live: boolea
         </ol>
         <p className={styles.diskNote}>
           Read from <span className="mono">log/events.jsonl</span> on Archil disk <span className="mono">{view.disk}</span>. Every agent mounts this
-          disk from its own sandbox; tasks are claimed with <span className="mono">archil checkout</span>, so a lost race costs ~5 ms.
+          disk from its own sandbox; tasks are claimed with <span className="mono">archil checkout</span>, so a clash costs ~5 ms. Want
+          agents like these on your own disks?{" "}
+          <a href="https://disk.new" target="_blank" rel="noopener noreferrer" className={styles.src}>
+            Start at disk.new
+          </a>
+          .
         </p>
       </section>
     </div>

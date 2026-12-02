@@ -61,11 +61,19 @@ export function Deliver({ view }: { view: MatchupView }) {
         </p>
         <ol className={styles.steps}>
           <li>
-            In your Archil console (free account), create a disk in <b>{REGION}</b>.
+            In the{" "}
+            <a href="https://console.archil.com" target="_blank" rel="noopener noreferrer" className={styles.src}>
+              Archil console
+            </a>
+            , create a disk in <b>{REGION}</b>. No account yet?{" "}
+            <a href="https://disk.new" target="_blank" rel="noopener noreferrer" className={styles.src}>
+              disk.new
+            </a>{" "}
+            gets you one, free.
           </li>
           <li>
-            Open the disk → <b>Authorized users</b> → add a <b>token</b> with an <b>expiry of 1 hour</b> (and <b>one use</b>, if offered &mdash; we
-            mount it exactly once). Leave read-only off: we need to write the fight.
+            Open the disk → <b>Authorized users</b> → add a <b>token</b>: tick <b>one use</b> and set an <b>expiry of 1 hour</b>. We mount
+            it exactly once, so it&rsquo;s dead right after. Leave read-only off: we need to write the fight.
           </li>
           <li>Paste the disk ID and token below. The token is used for that one mount and never stored.</li>
         </ol>
@@ -84,7 +92,7 @@ export function Deliver({ view }: { view: MatchupView }) {
               </label>
               <label className={styles.forkField}>
                 <span>Disk token</span>
-                <input type="password" value={token} onChange={(e) => setToken(e.target.value)} placeholder="1-hour token" autoComplete="off" spellCheck={false} required />
+                <input type="password" value={token} onChange={(e) => setToken(e.target.value)} placeholder="one-use, 1-hour token" autoComplete="off" spellCheck={false} required />
               </label>
             </div>
             <button className={styles.forkBtn} disabled={busy || st?.status === "starting" || st?.status === "running"}>
