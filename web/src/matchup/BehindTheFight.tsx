@@ -243,6 +243,8 @@ export function BehindTheFight({ view, live }: { view: MatchupView; live: boolea
         ))}
       </div>
 
+      <details className={styles.fold} open={live}>
+        <summary>Agents, tasks and files</summary>
       <div className={styles.columns}>
         {(["a", "b"] as const).map((side) => (
           <section key={side} className={`${styles.column} ${side === "a" ? styles.colA : styles.colB}`} aria-label={`${view[side]} corner`}>
@@ -295,9 +297,11 @@ export function BehindTheFight({ view, live }: { view: MatchupView; live: boolea
           </section>
         ))}
       </div>
+      </details>
 
+      <details className={styles.fold} open={live}>
+        <summary>Event log</summary>
       <section className={styles.feed} aria-label="Event log" aria-live={live ? "polite" : undefined}>
-        <h3 className="display">Event log</h3>
         <ol>
           {feed.map(({ e, text }, i) => (
             <li key={`${e.ts}-${i}`}>
@@ -306,6 +310,8 @@ export function BehindTheFight({ view, live }: { view: MatchupView; live: boolea
           ))}
           {!feed.length && <li className="muted">Waiting for the first event…</li>}
         </ol>
+      </section>
+      </details>
         <p className={styles.diskNote}>
           Read from <span className="mono">log/events.jsonl</span> on Archil disk <span className="mono">{view.disk}</span>. Every agent mounts this
           disk from its own sandbox; tasks are claimed with <span className="mono">archil checkout</span>, so a clash costs ~5 ms. Want
@@ -315,7 +321,6 @@ export function BehindTheFight({ view, live }: { view: MatchupView; live: boolea
           </a>
           .
         </p>
-      </section>
     </div>
   );
 }

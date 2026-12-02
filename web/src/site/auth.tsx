@@ -46,7 +46,15 @@ export function AuthMenu() {
   const path = usePathname() ?? "/";
   const next = encodeURIComponent(path.startsWith("/admin") ? "/" : path); // admin pages 404 once signed out
   if (!me) return null;
-  if (!me.user) return <SignInButtons me={me} compact />;
+  if (!me.user) {
+    // one short button in the header; forms on the page offer every provider
+    const href = me.providers.github ? `/api/auth/github?next=${next}` : me.providers.dev ? `/api/auth/dev?next=${next}` : null;
+    return href ? (
+      <a className={styles.navCtaLink} href={href}>
+        Sign in
+      </a>
+    ) : null;
+  }
   return (
     <span className={styles.who}>
       {me.user.avatar ? <img src={me.user.avatar} alt="" width={28} height={28} className={styles.avatar} /> : <i className={styles.avatarDot} aria-hidden />}

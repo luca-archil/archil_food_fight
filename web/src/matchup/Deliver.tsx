@@ -48,17 +48,16 @@ export function Deliver({ view }: { view: MatchupView }) {
   const mount = `archil mount ${st?.to_disk ?? to} ~/sff-fights --region ${REGION}\nls ~/sff-fights/${st?.folder ?? "sf-food-fights"}`;
 
   return (
-    <details className={styles.deliver}>
-      <summary>
-        <span className="display">Take this fight home</span>
-        <span className="muted"> — send it to your own Archil disk</span>
-      </summary>
+    <div className={styles.deliver}>
+      <h2 className={`display ${styles.h2}`}>Take this fight home</h2>
       <div className={styles.deliverBody}>
         <p className="muted">
           You get the whole fight on a disk in your Archil account (free to create): every claim with its quote and source link, both
           corners&rsquo; cases and rebuttals, the verdict, the what-ifs and the full event log, plus a checkpoint. Saved copies of the
           source articles stay with us &mdash; follow the links instead.
         </p>
+        <details className={styles.fold} open={!!st}>
+          <summary>Send it to my disk (3 steps)</summary>
         <ol className={styles.steps}>
           <li>
             In the{" "}
@@ -100,6 +99,7 @@ export function Deliver({ view }: { view: MatchupView }) {
             </button>
           </form>
         )}
+        </details>
 
         {error && (
           <p className={styles.hint} role="alert">
@@ -131,6 +131,6 @@ export function Deliver({ view }: { view: MatchupView }) {
           </div>
         )}
       </div>
-    </details>
+    </div>
   );
 }

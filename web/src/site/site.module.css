@@ -24,7 +24,12 @@
 .navLinks a:hover { color: var(--text); }
 .navLinks .navCta { color: var(--text); border: 1px solid var(--line-strong); }
 .navLinks .navCta:hover { border-color: var(--gold); color: var(--gold-text); }
-@media (max-width: 560px) { .navLinks > a:not(.navCta) { display: none; } }
+@media (max-width: 560px) {
+  .navLinks > a:not(.navCta) { display: none; }
+  .logo { font-size: 19px; }
+  .logo .display { white-space: nowrap; }
+  .navLinks a, .navCtaLink { white-space: nowrap; padding: 0 10px; }
+}
 
 /* ---- buttons ---- */
 .primary, .secondary {

@@ -50,9 +50,9 @@ export function WhatIf({ view }: { view: MatchupView }) {
         </p>
       </div>
 
-      {view.forks.length > 0 && (
+      {view.forks.filter((f) => f.status !== "failed").length > 0 && (
         <ul className={styles.forkList}>
-          {view.forks.map((f) => (
+          {view.forks.filter((f) => f.status !== "failed").map((f) => (
             <li key={f.name}>
               <Link href={`/m/${view.disk}/f/${f.name}`} className={styles.forkItem}>
                 <span className={styles.forkQ}>&ldquo;{f.instruction}&rdquo;</span>
@@ -75,6 +75,8 @@ export function WhatIf({ view }: { view: MatchupView }) {
         </ul>
       )}
 
+      <details className={styles.fold} open={view.forks.filter((f) => f.status !== "failed").length === 0}>
+        <summary>Run your own what-if</summary>
       <form className={styles.forkForm} onSubmit={submit}>
         <label className={styles.forkField}>
           <span>What changes?</span>
@@ -111,6 +113,7 @@ export function WhatIf({ view }: { view: MatchupView }) {
           {error ?? (enabled === false ? "Forks are paused on this server right now." : "Research is reused, so a what-if is a fraction of a full fight.")}
         </p>
       </form>
+      </details>
     </section>
   );
 }
