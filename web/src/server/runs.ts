@@ -7,7 +7,7 @@
 import { spawn } from "node:child_process";
 import path from "node:path";
 import { mkdir, open, readFile, writeFile } from "node:fs/promises";
-import { listMatchups } from "./matchups";
+import { getMatchup, listMatchups } from "./matchups";
 
 // Next runs with cwd = web/; the orchestrator lives in the repo root.
 const ROOT = path.resolve(process.cwd(), "..") + "/";
@@ -64,4 +64,42 @@ export async function startMatchup(input: { a: string; b: string; category: stri
     if (child.exitCode !== null) break;
   }
   return { ok: false, status: 500, error: "The orchestrator didn't start. Check the run log on the server." };
+}
+
+// ---- forks ----
+
+/** Fork instructions are free text shown publicly: keep them short and on-topic (spec §13 moderation, lightweight). */
+const BLOCKED = /\b(kill|die|hate|racis|sexis|slur|rat(s)? in|cockroach|food poisoning|health code|lawsuit|scam|fraud|owner is|chef is|staff (is|are))\b/i;
+
+export type ForkResult = { ok: true; name: string } | { ok: false; status: number; error: string };
+
+export async function startFork(disk: string, input: { from?: string; instruction?: string }): Promise<ForkResult> {
+  const from = input.from === "rebuttals_done" ? "rebuttals_done" : "research_done";
+  const instruction = (input.instruction ?? "").replace(/\s+/g, " ").trim();
+  if (instruction.length < 8) return { ok: false, status: 400, error: "Tell the agents what to change (a sentence is plenty)." };
+  if (instruction.length > 240) return { ok: false, status: 400, error: "Keep it under 240 characters." };
+  if (BLOCKED.test(instruction)) return { ok: false, status: 400, error: "Keep it about the food and the place — no claims about people, health or safety." };
+  if (!runsEnabled()) return { ok: false, status: 403, error: "New fights and forks are paused right now." };
+  const parent = await getMatchup(disk).catch(() => null);
+  if (!parent || parent.status !== "judged") return { ok: false, status: 409, error: "Only finished fights can be forked." };
+
+  const today = new Date().toISOString().slice(0, 10);
+  const counter = await readFile(COUNTER, "utf8").then((t) => JSON.parse(t) as Record<string, number>).catch(() => ({}) as Record<string, number>);
+  if ((counter[today] ?? 0) >= DAILY_CAP) return { ok: false, status: 429, error: "Today's runs are used up — come back tomorrow." };
+
+  const name = `fork-${new Date().toISOString().replace(/[-:]/g, "").replace(/\..*/, "").replace("T", "-").toLowerCase()}`;
+  await mkdir(`${ROOT}results`, { recursive: true });
+  const log = await open(`${ROOT}results/web-${name}.log`, "w");
+  const extra = (process.env.SFF_RUN_FLAGS ?? "--firewall --broker").split(/\s+/).filter(Boolean);
+  const child = spawn("npx", ["tsx", "--env-file=.env", "scripts/fork.ts", "--disk", disk, "--from", from, "--instruction", instruction, "--name", name, ...extra], {
+    cwd: ROOT,
+    detached: true,
+    stdio: ["ignore", log.fd, log.fd],
+    env: { ...process.env },
+  });
+  child.unref();
+  await log.close();
+  counter[today] = (counter[today] ?? 0) + 1;
+  await writeFile(COUNTER, JSON.stringify(counter));
+  return { ok: true, name };
 }

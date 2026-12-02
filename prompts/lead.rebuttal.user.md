@@ -8,4 +8,5 @@
 - Concede where they're right; judges reward honesty.
 - Max {{max_words}} words, every factual sentence cited with claim ids.
 
+{{fork_instruction}}
 Then reply `REBUTTAL WRITTEN`.

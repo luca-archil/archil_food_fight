@@ -41,6 +41,24 @@ export type Verdict = {
 
 export type MatchupEvent = { ts: string; agent: string; role?: string; type: string; [k: string]: unknown };
 
+export type ForkSummary = {
+  name: string;
+  parent_disk: string;
+  from: "research_done" | "rebuttals_done";
+  checkpoint: string;
+  instruction: string;
+  branch: string;
+  status: "starting" | "running" | "judged" | "failed";
+  created_at: string;
+  finished_at?: string;
+  error?: string;
+  winner?: Side | "draw";
+  parent_winner?: Side | "draw";
+  score?: { a: number; b: number };
+  flipped?: boolean;
+  cost_usd?: number;
+};
+
 export type MatchupStatus = "queued" | "planning" | "researching" | "arguing" | "judging" | "judged" | "failed";
 
 export type MatchupSummary = {
@@ -68,5 +86,9 @@ export type MatchupView = MatchupSummary & {
   tasks: { id: string; side: Side; criterion: string; question: string }[];
   /** the latest run on this disk has logged run_finished (a verdict can exist a few seconds before that) */
   finished: boolean;
+  /** "what if…?" forks of this fight (each ran on an Archil branch from one of its checkpoints) */
+  forks: ForkSummary[];
+  /** set when this view IS a fork: the parent's claims with the fork's own verdict, cases and events */
+  fork?: ForkSummary;
   fetched_at: string;
 };

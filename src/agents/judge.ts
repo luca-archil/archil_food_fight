@@ -17,6 +17,8 @@ export type JudgeOptions = {
   minSpotChecks: number;
   forkInstruction?: string;
   brokerAnthropicKey?: boolean;
+  /** where to store the transcript on `disk` (default log/agents/judge) */
+  transcriptPrefix?: string;
 };
 
 export type JudgeResult = {
@@ -100,8 +102,9 @@ export async function runJudge(o: JudgeOptions): Promise<JudgeResult> {
       ...agentEnv({ brokerAnthropicKey: o.brokerAnthropicKey }),
     },
   });
-  await o.disk.putObject("log/agents/judge.jsonl", transcript.join("\n") + "\n", "application/x-ndjson");
-  if (r.stderr.trim()) await o.disk.putObject("log/agents/judge.stderr.txt", r.stderr, "text/plain");
+  const tp = o.transcriptPrefix ?? "log/agents/judge";
+  await o.disk.putObject(`${tp}.jsonl`, transcript.join("\n") + "\n", "application/x-ndjson");
+  if (r.stderr.trim()) await o.disk.putObject(`${tp}.stderr.txt`, r.stderr, "text/plain");
 
   const outcome: JudgeResult["outcome"] = r.exitCode === 0 ? "ok" : r.exitCode === 75 ? "lost_lock" : r.exitCode === 4 ? "failed" : "setup_error";
   return { exitCode: r.exitCode, outcome, usage, snapshotsOpened: opened.size, archilMs };

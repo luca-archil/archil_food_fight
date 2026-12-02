@@ -6,6 +6,7 @@ import { sideName, toFightSource } from "@/lib/toSource";
 import type { MatchupView } from "@/lib/types";
 import { BehindTheFight } from "./BehindTheFight";
 import { Correction } from "./Correction";
+import { ForkBanner, WhatIf } from "./WhatIf";
 import { EvidenceBrowser } from "./EvidenceBrowser";
 import { VerdictPanel } from "./VerdictPanel";
 import styles from "./matchup.module.css";
@@ -28,7 +29,8 @@ export function MatchupClient({ initial }: { initial: MatchupView }) {
     let stop = false;
     const every = live || view.status === "judged" ? 1500 : 10_000;
     const tick = async () => {
-      const r = await fetch(`/api/matchups/${view.disk}`, { cache: "no-store" }).catch(() => null);
+      const url = view.fork ? `/api/matchups/${view.disk}/forks/${view.fork.name}` : `/api/matchups/${view.disk}`;
+      const r = await fetch(url, { cache: "no-store" }).catch(() => null);
       if (r?.ok && !stop) setView(await r.json());
       if (!stop) setTimeout(tick, every);
     };
@@ -53,6 +55,7 @@ export function MatchupClient({ initial }: { initial: MatchupView }) {
 
   return (
     <main className={`wrap ${styles.main}`}>
+      {view.fork && <ForkBanner view={view} />}
       <div className={styles.titleRow}>
         <div>
           <p className={styles.kicker}>{view.category}</p>
@@ -138,6 +141,8 @@ export function MatchupClient({ initial }: { initial: MatchupView }) {
         {tab === "evidence" && <EvidenceBrowser view={view} />}
         {tab === "behind" && <BehindTheFight view={view} live={live} />}
       </div>
+
+      {!view.fork && view.status === "judged" && <WhatIf view={view} />}
 
       <Correction disk={view.disk} />
     </main>

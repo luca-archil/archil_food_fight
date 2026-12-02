@@ -6,7 +6,7 @@ import { archil, getJson, getText } from "../../../src/lib/archil.js";
 import { listFights, type FightEntry } from "../../../src/registry/registry.js";
 import type { Disk } from "disk";
 import { decide } from "../lib/decide";
-import type { Claim, Criterion, MatchupEvent, MatchupStatus, MatchupSummary, MatchupView, Preset, Side, Verdict } from "../lib/types";
+import type { Claim, Criterion, ForkSummary, MatchupEvent, MatchupStatus, MatchupSummary, MatchupView, Preset, Side, Verdict } from "../lib/types";
 
 // The index lives on the registry disk (sff-registry: fights/<id>.json), shared by the CLI and every web server.
 export async function readIndex(): Promise<FightEntry[]> {
@@ -67,7 +67,7 @@ async function loadMatchup(diskId: string): Promise<MatchupView> {
     .sort((x, y) => x.ts.localeCompare(y.ts));
 
   const files = listing.objects
-    .filter((o) => !o.key.endsWith("/") && !/snapshots\/|^log\/agents\/|^tasks\/locks\//.test(o.key))
+    .filter((o) => !o.key.endsWith("/") && !/snapshots\/|^log\/agents\/|^tasks\/locks\/|^forks\//.test(o.key))
     .map((o) => ({ key: o.key, size: o.size }));
 
   // Claims: while live, read the per-task claim files directly; once compiled, use the registry (has validation).
@@ -106,6 +106,7 @@ async function loadMatchup(diskId: string): Promise<MatchupView> {
     files,
     tasks: tasks.sort((x, y) => x.id.localeCompare(y.id)),
     finished,
+    forks: await listForks(disk, listing.objects.map((o) => o.key)),
     fetched_at: new Date().toISOString(),
   };
 }
@@ -144,4 +145,57 @@ export async function listMatchups(): Promise<MatchupSummary[]> {
     }),
   );
   return views.flat();
+}
+
+// ---- forks ("what if…?" runs on an Archil branch; outputs mirrored to forks/<name>/ on the parent disk) ----
+
+async function listForks(disk: Disk, keys: string[]): Promise<ForkSummary[]> {
+  const recs = await Promise.all(keys.filter((k) => /^forks\/[^/]+\/fork\.json$/.test(k)).map((k) => getJson<ForkSummary>(disk, k).catch(() => null)));
+  return recs.filter((r): r is ForkSummary => !!r).sort((x, y) => y.created_at.localeCompare(x.created_at));
+}
+
+const parseEvents = (text: string | null) =>
+  (text ?? "")
+    .split("\n")
+    .filter(Boolean)
+    .flatMap((l) => {
+      try {
+        return [JSON.parse(l) as MatchupEvent];
+      } catch {
+        return [];
+      }
+    })
+    .sort((x, y) => x.ts.localeCompare(y.ts));
+
+/**
+ * A fork as a MatchupView: the parent's claims and tasks (the branch started from the parent's checkpoint, after
+ * research), with the fork's own verdict, cases/rebuttals and event log from forks/<name>/.
+ */
+export async function getFork(diskId: string, name: string): Promise<MatchupView> {
+  if (!/^[A-Za-z0-9_-]{1,100}$/.test(name)) throw new Error("bad fork name");
+  const parent = await getMatchup(diskId);
+  const disk = await getDisk(diskId);
+  const base = `forks/${name}`;
+  const [rec, verdict, eventsText, listing] = await Promise.all([
+    getJson<ForkSummary>(disk, `${base}/fork.json`),
+    getJson<Verdict>(disk, `${base}/verdict.json`),
+    getText(disk, `${base}/events.jsonl`),
+    disk.listObjects(`${base}/`, { recursive: true }),
+  ]);
+  const fork: ForkSummary = rec ?? { name, parent_disk: diskId, from: "research_done", checkpoint: "", instruction: "", branch: name, status: "starting", created_at: new Date().toISOString() };
+  const events = parseEvents(eventsText);
+  const status: MatchupStatus = verdict ? "judged" : fork.status === "failed" ? "failed" : events.some((e) => e.type === "judge_started") ? "judging" : events.length ? "arguing" : "queued";
+  const balanced = verdict ? decide(verdict, (parent.presets.balanced ?? Object.values(parent.presets)[0])?.weights ?? {}) : null;
+  return {
+    ...parent,
+    status,
+    verdict,
+    events,
+    winner: balanced?.winner,
+    score: balanced ? { a: balanced.a, b: balanced.b } : undefined,
+    files: listing.objects.filter((o) => !o.key.endsWith("/") && !/\/log\/agents\//.test(o.key)).map((o) => ({ key: o.key.slice(base.length + 1), size: o.size })),
+    finished: fork.status === "judged" || fork.status === "failed",
+    fork,
+    fetched_at: new Date().toISOString(),
+  };
 }

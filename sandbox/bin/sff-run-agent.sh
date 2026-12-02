@@ -36,8 +36,16 @@ for p in ${SFF_LOCKS:-}; do
     archil sync "$SFF_MNT" >/dev/null 2>&1; archil invalidate-cache "$SFF_MNT" >/dev/null 2>&1; sleep $try
   done
   if [[ $ok -ne 1 ]]; then
+    if grep -q "does not exist" /tmp/sff-op.out; then
+      # The server keeps saying a file this client just created and synced "does not exist" (seen only in the
+      # rebuttal round, never reproduced in isolation). Each lead only writes its own output file, so continue
+      # without this lock rather than fail the run, and record diagnostics.
+      DIAG="$( { ls -la "$p" "$(dirname "$p")" 2>&1 | head -8; stat -c 'stat %n size=%s inode=%i' "$p" 2>&1; archil status "$SFF_MNT" 2>&1 | head -6; } | esc)"
+      emit lock_skipped "\"path\":\"$p\",\"ms\":$OP_MS,\"error\":\"$(esc </tmp/sff-op.out)\",\"diag\":\"$DIAG\""
+      continue
+    fi
     emit claim_failed "\"path\":\"$p\",\"ms\":$OP_MS,\"error\":\"$(esc </tmp/sff-op.out)\""; release
-    grep -q "does not exist" /tmp/sff-op.out && exit 2 || exit 3
+    exit 3
   fi
   LOCKED+=("$p")
   emit locked "\"path\":\"$p\",\"checkout_ms\":$OP_MS"

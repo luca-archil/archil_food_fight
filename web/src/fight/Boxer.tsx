@@ -15,6 +15,13 @@ import type { Clip } from "./script";
 
 export const MODEL_URL = "/models/boxer.glb";
 const FADE = 0.2;
+/** Reactions snap in: a long blend makes a hit look like it lands late. */
+const REACTION_FADE = 0.08;
+/**
+ * Seconds to skip at the start of a clip. Measured from boxer.glb (tools/glb): the Mixamo knockout stands still for
+ * its first 0.83 s before the body reacts, which read as a delay between the final punch and the fall.
+ */
+const START_AT: Partial<Record<Clip, number>> = { knockout: 0.7 };
 const HEIGHT = 1.8; // world units (metres)
 const ONE_SHOT: Clip[] = ["punch", "hit", "knockout", "victory"];
 const RETURN_TO_IDLE: Clip[] = ["punch", "hit"];
@@ -90,12 +97,14 @@ export function Boxer({ color, name, fontFamily, cue, position, rotationY }: Pro
     if (!next) return;
     const once = ONE_SHOT.includes(clip);
     next.reset();
+    next.time = START_AT[clip] ?? 0;
+    const fade = clip === "hit" || clip === "knockout" ? REACTION_FADE : FADE;
     next.setLoop(once ? THREE.LoopOnce : THREE.LoopRepeat, Infinity);
     next.clampWhenFinished = once;
     next.enabled = true;
     next.setEffectiveWeight(1);
-    if (current.current && current.current !== next) next.crossFadeFrom(current.current, FADE, false);
-    else next.fadeIn(FADE);
+    if (current.current && current.current !== next) next.crossFadeFrom(current.current, fade, false);
+    else next.fadeIn(fade);
     next.play();
     current.current = next;
   };

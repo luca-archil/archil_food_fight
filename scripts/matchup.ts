@@ -293,6 +293,7 @@ async function run() {
         restaurant: side === "a" ? matchup.restaurant_a : matchup.restaurant_b,
         opponent: side === "a" ? matchup.restaurant_b : matchup.restaurant_a,
         max_words: round === "case" ? 350 : 400,
+        fork_instruction: "",
       },
       locks: [path], outputs: [path], tools: "Read,Glob,Grep,Write,Edit",
       model: a.model!, budgetUsd: 0.5, timeoutS: 240, brokerAnthropicKey: a.broker,

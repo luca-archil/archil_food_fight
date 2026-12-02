@@ -16,7 +16,8 @@
     "matchup": "tsx --env-file-if-exists=.env scripts/matchup.ts",
     "registry": "tsx --env-file-if-exists=.env scripts/registry.ts",
     "profile-test": "tsx --env-file-if-exists=.env scripts/profile-test.ts",
-    "reweigh": "tsx --env-file-if-exists=.env scripts/reweigh.ts"
+    "reweigh": "tsx --env-file-if-exists=.env scripts/reweigh.ts",
+    "fork": "tsx --env-file-if-exists=.env scripts/fork.ts"
   },
   "dependencies": {
     "disk": "1.12.1"

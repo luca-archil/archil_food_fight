@@ -43,6 +43,8 @@ export type AgentSandboxOptions = {
   timings?: Record<string, number>;
   /** mount only this subdirectory of the disk at MNT (restaurant disks: profiles/<rev>) */
   subdirectory?: string;
+  /** start with no disk mounted (forks mount a branch themselves with `archil mount --branch`) */
+  noMount?: boolean;
 };
 
 /**
@@ -101,7 +103,7 @@ export async function ensureTemplate(timings?: Record<string, number>): Promise<
 export async function createAgentSandbox(opts: AgentSandboxOptions): Promise<Sandbox> {
   const t = opts.timings ?? {};
   const name = sandboxName("sff", opts.runId, opts.agentId);
-  const mounts = [{ disk: opts.disk.id, path: MNT, conditional: true, ...(opts.subdirectory ? { subdirectory: opts.subdirectory } : {}) }];
+  const mounts = opts.noMount ? [] : [{ disk: opts.disk.id, path: MNT, conditional: true, ...(opts.subdirectory ? { subdirectory: opts.subdirectory } : {}) }];
   const network = networkPolicy(opts);
 
   // Step 1: get a sandbox. Everything after this point cleans it up on failure

@@ -169,3 +169,35 @@
 
 @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
 @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+/* ---- what if…? (forks) ---- */
+.whatIf { margin-top: 28px; padding: 22px; border-radius: var(--radius); border: 1px solid var(--line); background: radial-gradient(ellipse at top left, rgba(234, 179, 8, 0.08), transparent 55%), var(--surface); }
+.whatIfHead h2 { margin: 0 0 4px; font-size: clamp(30px, 4vw, 44px); }
+.whatIfHead p { margin: 0 0 16px; max-width: 70ch; font-size: 15px; }
+.forkList { display: grid; gap: 8px; margin: 0 0 18px; padding: 0; list-style: none; }
+.forkItem { display: grid; gap: 2px; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface-2); text-decoration: none; transition: border-color 150ms ease-out; }
+.forkItem:hover { border-color: var(--line-strong); }
+.forkQ { font-weight: 600; }
+.forkMeta { font-size: 14px; color: var(--muted); }
+.flipText { color: var(--gold-text); }
+.forkLive { color: var(--gold-text); }
+.forkForm { display: grid; gap: 12px; }
+.forkField { display: grid; gap: 6px; font-size: 14px; font-weight: 600; color: #d4d4d8; }
+.forkField input { min-height: 48px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--line-strong); background: var(--bg); color: var(--text); font: 500 16px var(--font-text); }
+.forkField input:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 3px rgba(234, 179, 8, 0.2); }
+.ideas { display: flex; flex-wrap: wrap; gap: 6px; }
+.idea { min-height: 36px; padding: 0 12px; border-radius: 999px; border: 1px dashed var(--line-strong); background: transparent; color: var(--muted); font: 500 14px var(--font-text); cursor: pointer; }
+.idea:hover { color: var(--text); border-color: var(--text); }
+.fromPick { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0; padding: 0; border: 0; }
+.fromPick legend { margin-bottom: 6px; font-size: 14px; font-weight: 600; color: #d4d4d8; }
+@media (max-width: 640px) { .fromPick { grid-template-columns: 1fr; } }
+.fromOpt { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; align-items: baseline; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line-strong); cursor: pointer; font-size: 14px; }
+.fromOpt input { grid-row: span 2; accent-color: var(--gold); }
+.fromOn { border-color: var(--gold); background: rgba(234, 179, 8, 0.06); }
+.forkBtn { justify-self: start; min-height: 48px; padding: 0 22px; border: 0; border-radius: 999px; background: var(--gold); color: #0b0a0d; font: 800 17px var(--font-display); letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer; }
+.forkBtn:disabled { opacity: 0.45; cursor: not-allowed; }
+.hint { margin: 0; font-size: 14px; color: var(--muted); }
+.forkBanner { padding: 16px 18px; border-radius: var(--radius); border: 1px solid rgba(234, 179, 8, 0.4); background: rgba(234, 179, 8, 0.05); }
+.forkBanner p { margin: 0; }
+.forkInstruction { margin: 4px 0 6px !important; font: 700 clamp(22px, 3vw, 30px) / 1.15 var(--font-display); }
+.forkBanner .flipBadge, .forkBanner .holdBadge { display: inline-block; margin-top: 10px !important; }

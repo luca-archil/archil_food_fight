@@ -3,6 +3,11 @@ import type { Disk } from "disk";
 /** Spec §9 event types. */
 export type EventType =
   | "run_started"
+  // forks (what-if runs on an Archil branch)
+  | "branch_created"
+  | "branch_mounted"
+  | "token_revoked"
+  | "fork_finished"
   // restaurant profiles (research once per restaurant, reused across fights)
   | "profile_reused"
   | "profile_research_started"
@@ -57,13 +62,14 @@ export class EventLog {
     private readonly disk: Disk,
     readonly runId: string,
     private readonly echo = true,
+    private readonly key = EVENTS_KEY,
   ) {}
 
   emit(e: SffEvent): Promise<void> {
     const line = { ts: new Date().toISOString(), run_id: this.runId, ...e };
     if (this.echo) console.log(`  · ${line.type.padEnd(16)} ${line.agent}${fmtExtra(line)}`);
     this.chain = this.chain
-      .then(() => appendWithRetry(this.disk, EVENTS_KEY, JSON.stringify(line) + "\n"))
+      .then(() => appendWithRetry(this.disk, this.key, JSON.stringify(line) + "\n"))
       .then(
         () => undefined,
         (err) => console.error(`  ! event append failed (${line.type}): ${err}`),

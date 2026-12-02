@@ -17,12 +17,26 @@ esc() { sed 's/\\/\\\\/g; s/"/\\"/g' | tr '\n' ' ' | cut -c1-400; }
 # Researchers synced before the orchestrator started us; drop anything this client cached earlier.
 timed archil invalidate-cache "$SFF_MNT"; emit cache_invalidated "\"ms\":$OP_MS"
 
-# Only the judge may write the verdict while judging.
-[[ -e verdict.json ]] || : >verdict.json
-if ! timed archil checkout "$SFF_MNT/verdict.json"; then
-  emit error "\"op\":\"checkout_verdict\",\"ms\":$OP_MS,\"error\":\"$(esc </tmp/sff-op.out)\""; exit 2
+# Only the judge may write the verdict while judging. Creating a file and checking it out right away intermittently
+# fails with "does not exist" (see sff-run-agent.sh): sync after creating, retry, and if it still fails judge without
+# the lock (only the judge writes verdict.json) and record evidence.
+if [[ ! -e verdict.json ]]; then : >verdict.json; archil sync "$SFF_MNT" >/dev/null 2>&1; fi
+LOCKED=0
+for try in 1 2 3 4; do
+  if timed archil checkout "$SFF_MNT/verdict.json"; then LOCKED=1; break; fi
+  grep -q "does not exist" /tmp/sff-op.out || break
+  emit checkout_retry "\"path\":\"verdict.json\",\"try\":$try,\"ms\":$OP_MS"
+  archil sync "$SFF_MNT" >/dev/null 2>&1; archil invalidate-cache "$SFF_MNT" >/dev/null 2>&1; sleep $try
+done
+if [[ $LOCKED -ne 1 ]]; then
+  if grep -q "does not exist" /tmp/sff-op.out; then
+    DIAG="$( { ls -la verdict.json 2>&1; stat -c 'stat %n size=%s inode=%i' verdict.json 2>&1; archil status "$SFF_MNT" 2>&1 | head -6; } | esc)"
+    emit lock_skipped "\"path\":\"verdict.json\",\"ms\":$OP_MS,\"error\":\"$(esc </tmp/sff-op.out)\",\"diag\":\"$DIAG\""
+  else
+    emit error "\"op\":\"checkout_verdict\",\"ms\":$OP_MS,\"error\":\"$(esc </tmp/sff-op.out)\""; exit 2
+  fi
 fi
-emit judge_started "\"checkout_ms\":$OP_MS"
+emit judge_started "\"checkout_ms\":$OP_MS,\"locked\":$LOCKED"
 
 export IS_SANDBOX=1 DISABLE_TELEMETRY=1 CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1
 T0=$(now_ms)
@@ -44,6 +58,5 @@ if ! timed archil sync "$SFF_MNT"; then
   emit lost_lock "\"ms\":$OP_MS,\"error\":\"$(esc </tmp/sff-op.out)\""; exit 75
 fi
 emit synced "\"sync_ms\":$OP_MS"
-timed archil checkin "$SFF_MNT/verdict.json"
-emit checked_in "\"checkin_ms\":$OP_MS"
+if [[ $LOCKED -eq 1 ]]; then timed archil checkin "$SFF_MNT/verdict.json"; emit checked_in "\"checkin_ms\":$OP_MS"; fi
 [[ $OK -eq 1 ]] && { emit verdict_written; exit 0; } || exit 4
