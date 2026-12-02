@@ -20,6 +20,24 @@ export function Deliver({ view }: { view: MatchupView }) {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
+  // Remember an in-flight delivery for this fight in this tab, so a page reload (e.g. the dev server's live-reload
+  // dropping) resumes the status check instead of forgetting it. Only the delivery id is stored — never the token.
+  const memo = `sff-delivery-${view.disk}`;
+  useEffect(() => {
+    try {
+      const saved = sessionStorage.getItem(memo);
+      if (saved) {
+        setId(saved);
+        setSt({ status: "running" });
+      }
+    } catch {}
+  }, [memo]);
+  useEffect(() => {
+    try {
+      if (st?.status === "delivered" || st?.status === "failed") sessionStorage.removeItem(memo);
+    } catch {}
+  }, [st?.status, memo]);
+
   useEffect(() => {
     if (!id || st?.status === "delivered" || st?.status === "failed") return;
     const t = setInterval(async () => {
@@ -39,6 +57,9 @@ export function Deliver({ view }: { view: MatchupView }) {
     setBusy(false);
     setToken(""); // never keep it around in the page
     if (r.ok && body.id) {
+      try {
+        sessionStorage.setItem(memo, body.id);
+      } catch {}
       setId(body.id);
       setSt({ status: "starting" });
     } else setError(body.error ?? "Couldn't start the delivery.");
