@@ -160,7 +160,7 @@ export async function runMatchup(opts: MatchupOptions): Promise<MatchupResult> {
     const plan = (await getJson<Plan>(disk, "plan.json"))!;
     const closed = (["a", "b"] as const).filter((x) => plan.open_check?.[x]?.status === "closed");
     if (closed.length) {
-      aborted = closed.map((x) => `${x === "a" ? matchup.restaurant_a : matchup.restaurant_b} looks closed (${plan.open_check[x].note})`).join("; ");
+      aborted = closed.map((x) => `${x === "a" ? matchup.restaurant_a : matchup.restaurant_b} isn't open in San Francisco (${plan.open_check[x].note})`).join("; ");
       await events.emit({ agent: "orchestrator", role: "orchestrator", type: "run_finished", outcome: "aborted", reason: aborted });
       return;
     }

@@ -20,6 +20,9 @@ export default {
   outputFileTracingIncludes: {
     "/api/matchups": RUN_FILES,
     "/api/matchups/[disk]/forks": RUN_FILES,
+    // share cards read their fonts and the emblem from disk
+    "/m/**": ["./src/og/fonts/**/*", "./public/brand/emblem-160.png"],
+    "/api/card/**": ["./src/og/fonts/**/*", "./public/brand/emblem-160.png"],
   },
   webpack(config) {
     // ../src uses NodeNext-style "./x.js" imports of .ts files

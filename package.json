@@ -20,6 +20,7 @@
     "fork": "tsx --env-file-if-exists=.env scripts/fork.ts"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "1.10.0",
     "disk": "1.18.1",
     "tsx": "4.23.15"
   },

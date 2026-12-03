@@ -13,9 +13,7 @@
 }
 .navInner { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 60px; }
 .logo { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; font-size: 22px; }
-.logoMark { display: inline-flex; }
-.logoMark i { width: 12px; height: 12px; border-radius: 50%; }
-.logoMark i + i { margin-left: -4px; }
+.logoMark { display: block; width: 40px; height: 40px; flex: none; }
 .dotRed, .dotBlue { display: inline-block; width: 9px; height: 9px; border-radius: 50%; flex: none; }
 .dotRed { background: var(--red); box-shadow: 0 0 10px rgba(239, 68, 68, 0.6); }
 .dotBlue { background: var(--blue); box-shadow: 0 0 10px rgba(59, 130, 246, 0.6); }
@@ -27,6 +25,7 @@
 @media (max-width: 560px) {
   .navLinks > a:not(.navCta) { display: none; }
   .logo { font-size: 19px; }
+  .logoMark { width: 34px; height: 34px; }
   .logo .display { white-space: nowrap; }
   .navLinks a, .navCtaLink { white-space: nowrap; padding: 0 10px; }
 }

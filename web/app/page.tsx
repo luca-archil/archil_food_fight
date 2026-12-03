@@ -1,5 +1,3 @@
-import { readFile } from "node:fs/promises";
-import path from "node:path";
 import { getMatchup, listMatchups } from "@/server/matchups";
 import { toFightSource } from "@/lib/toSource";
 import { HomeHero } from "@/site/HomeHero";
@@ -7,6 +5,8 @@ import { MatchupCard } from "@/site/MatchupCard";
 import { SiteFooter, SiteHeader } from "@/site/SiteHeader";
 import { StartFight } from "@/site/StartFight";
 import styles from "@/site/site.module.css";
+// Bundled at build time (no file read at run time: the host only ships files the build traced).
+import curatedFile from "../../data/curated.json";
 
 export const dynamic = "force-dynamic";
 
@@ -21,7 +21,7 @@ export default async function Home() {
   const matchups = await listMatchups();
   const featured = matchups.find((m) => m.featured && m.status === "judged") ?? matchups.find((m) => m.status === "judged");
   const view = featured ? await getMatchup(featured.disk).catch(() => null) : null;
-  const curated = JSON.parse(await readFile(path.join(process.cwd(), "..", "data/curated.json"), "utf8")).categories;
+  const curated = curatedFile.categories;
   return (
     <>
       <SiteHeader />

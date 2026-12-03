@@ -24,6 +24,12 @@ function loadFonts() {
   ]));
 }
 
+let emblem: Promise<string> | undefined;
+/** The site emblem as a data URL (Satori can't fetch relative URLs). */
+function loadEmblem() {
+  return (emblem ??= readFile(path.join(process.cwd(), "public/brand/emblem-160.png")).then((b) => `data:image/png;base64,${b.toString("base64")}`));
+}
+
 /** Cut at a sentence (or word) boundary within `n` characters. */
 function clip(t: string, n: number) {
   if (t.length <= n) return t;
@@ -37,10 +43,11 @@ const name = (v: MatchupView, s: Side | "draw" | undefined) => (s === "a" ? v.a 
 /** PNG response for a fight (or a fork view) in either layout. */
 export async function verdictCard(v: MatchupView, layout: "landscape" | "portrait") {
   const size = layout === "portrait" ? PORTRAIT : LANDSCAPE;
-  return new ImageResponse(layout === "portrait" ? <Card v={v} portrait /> : <TaleOfTheTape v={v} />, { ...size, fonts: await loadFonts() });
+  const logo = await loadEmblem();
+  return new ImageResponse(layout === "portrait" ? <Card v={v} portrait logo={logo} /> : <TaleOfTheTape v={v} logo={logo} />, { ...size, fonts: await loadFonts() });
 }
 
-function Card({ v, portrait }: { v: MatchupView; portrait: boolean }) {
+function Card({ v, portrait, logo }: { v: MatchupView; portrait: boolean; logo: string }) {
   const verdict = v.verdict;
   const w = (v.presets.balanced ?? Object.values(v.presets)[0])?.weights ?? {};
   const d = verdict ? decide(verdict, w) : null;
@@ -68,7 +75,11 @@ function Card({ v, portrait }: { v: MatchupView; portrait: boolean }) {
     >
       {/* kicker */}
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: portrait ? 30 : 24, fontWeight: 600, letterSpacing: 5, textTransform: "uppercase" }}>
-        <div style={{ display: "flex", color: C.gold }}>SF Food Fights · {focus.slice(0, 48)}</div>
+        <div style={{ display: "flex", alignItems: "center", gap: portrait ? 18 : 14, color: C.gold }}>
+          {/* eslint-disable-next-line @next/next/no-img-element, jsx-a11y/alt-text -- Satori renders plain img */}
+          <img src={logo} width={portrait ? 64 : 48} height={portrait ? 64 : 48} />
+          SF Food Fights · {focus.slice(0, 48)}
+        </div>
         {v.fork && <div style={{ display: "flex", padding: "4px 14px", borderRadius: 999, border: `2px solid ${C.gold}`, color: C.gold, fontSize: portrait ? 26 : 20 }}>What if…</div>}
       </div>
 
@@ -136,7 +147,7 @@ function Card({ v, portrait }: { v: MatchupView; portrait: boolean }) {
  * Wide card (1200×630) as a boxing "tale of the tape": red corner left, blue corner right, rounds compared down the
  * middle (red score | round | blue score), the winner crowned in gold, the loser dimmed.
  */
-function TaleOfTheTape({ v }: { v: MatchupView }) {
+function TaleOfTheTape({ v, logo }: { v: MatchupView; logo: string }) {
   const verdict = v.verdict;
   const w = (v.presets.balanced ?? Object.values(v.presets)[0])?.weights ?? {};
   const d = verdict ? decide(verdict, w) : null;
@@ -184,7 +195,9 @@ function TaleOfTheTape({ v }: { v: MatchupView }) {
       }}
     >
       {/* top line */}
-      <div style={{ display: "flex", justifyContent: "center", fontSize: top.length > 46 ? 16 : 20, fontWeight: 600, letterSpacing: top.length > 46 ? 3 : 6, color: C.gold, textTransform: "uppercase" }}>
+      <div style={{ display: "flex", justifyContent: "center", alignItems: "center", gap: 14, fontSize: top.length > 46 ? 16 : 20, fontWeight: 600, letterSpacing: top.length > 46 ? 3 : 6, color: C.gold, textTransform: "uppercase" }}>
+        {/* eslint-disable-next-line @next/next/no-img-element, jsx-a11y/alt-text -- Satori renders plain img */}
+        <img src={logo} width={40} height={40} />
         {top}
       </div>
 

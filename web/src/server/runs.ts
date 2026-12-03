@@ -7,11 +7,13 @@
  */
 import { after } from "next/server";
 import { getMatchup, listMatchups } from "./matchups";
-import { overLimit, recordUsage } from "./limits";
+import { overLimit, rateLimit, recordUsage } from "./limits";
 import type { User } from "./auth";
 import { runMatchup } from "../../../src/run/matchup.js";
 import { runFork } from "../../../src/run/fork.js";
 import { stamp } from "../../../src/matchup/plan.js";
+import { checkSfRestaurants, sfProblem, type PlaceCheck } from "../../../src/lib/sf-check.js";
+import { getCachedPlace, putCachedPlace } from "../../../src/registry/registry.js";
 
 export function runsEnabled() {
   return process.env.SFF_RUNS_ENABLED === "1";
@@ -44,6 +46,13 @@ export async function startMatchup(user: User | null, input: { a: string; b: str
   const limited = await overLimit(user.login);
   if (limited) return { ok: false, status: 429, error: limited };
 
+  // Both places must be in the city of San Francisco: checked before anything is created or counted. If the check
+  // itself fails (API trouble), let the fight through: the planner also stops fights for places that aren't in SF.
+  const checks = await checkPlaces(user.login, [a, b]);
+  if ("error" in checks) return { ok: false, status: 429, error: checks.error };
+  const problem = checks.places?.map(sfProblem).find(Boolean);
+  if (problem) return { ok: false, status: 422, error: problem };
+
   // The run keeps going after the response; the visitor is sent to the fight's page as soon as its disk exists.
   let onDisk!: (id: string) => void;
   const diskId = new Promise<string>((r) => (onDisk = r));
@@ -55,6 +64,22 @@ export async function startMatchup(user: User | null, input: { a: string; b: str
     return { ok: true, disk: first };
   }
   return { ok: false, status: 500, error: "The fight couldn't start. Try again in a minute." };
+}
+
+/** SF check with a per-name cache on the registry disk (a repeat name is free) and a per-person rate limit. */
+async function checkPlaces(login: string, names: string[]): Promise<{ places: PlaceCheck[] | null } | { error: string }> {
+  const cached = await Promise.all(names.map((n) => getCachedPlace(n).catch(() => null)));
+  const todo = names.filter((_, i) => !cached[i]);
+  if (!todo.length) return { places: cached as PlaceCheck[] };
+  // Each lookup costs real money (web search + model): at most 2 a minute per person.
+  if (!rateLimit(`sfcheck:${login}`, 2)) return { error: "Give it a minute before trying another pair." };
+  const fresh = await checkSfRestaurants(todo).catch((e) => {
+    console.error(`[sf-check] failed for ${todo.join(" / ")}; the planner will check instead: ${e}`);
+    return null;
+  });
+  if (!fresh) return { places: null };
+  await Promise.all(fresh.map((p) => putCachedPlace(p).catch(() => {})));
+  return { places: names.map((n, i) => cached[i] ?? fresh[todo.indexOf(n)]) };
 }
 
 // ---- forks ----

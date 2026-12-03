@@ -1,5 +1,6 @@
 "use client";
-/** Start a matchup. Curated list (spec §14) once it exists; free text until then. Runs need the server switch on. */
+/** Start a matchup. Curated list (spec §14) once it exists; free text until then. Runs need the server switch on.
+ * The server checks both places are in San Francisco before anything is created (~20 s). */
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { RunsLeft, SignInButtons, useMe } from "./auth";
@@ -80,18 +81,21 @@ export function StartFight({ curated }: { curated: Curated }) {
           <SignInButtons me={me} />
         </div>
       ) : (
-        <button className={styles.primary} disabled={busy || enabled === false || left === 0}>
-          {busy ? "Booking the ring…" : "Start the fight"}
+        <button className={styles.primary} disabled={busy || enabled === false || left === 0} aria-busy={busy}>
+          {busy ? "Checking both places are in SF…" : "Start the fight"}
         </button>
       )}
       <RunsLeft me={me} />
-      <p className={styles.hint} role={error ? "alert" : undefined}>
+      <p className={styles.hint} role={error ? "alert" : "status"}>
         {error ??
+          (busy
+            ? "Looking both places up to make sure they're in the city. This takes about 20 seconds."
+            :
           (enabled === false
             ? "New fights are paused on this server right now. Explore past fights meanwhile."
             : signedIn
             ? "Places that have fought before reuse their research, so their fights are faster."
-            : "Leave the focus blank for an overall showdown. Places that have fought before reuse their research, so their fights are faster and cheaper.")}
+            : "Leave the focus blank for an overall showdown. Places that have fought before reuse their research, so their fights are faster and cheaper."))}
       </p>
     </form>
   );

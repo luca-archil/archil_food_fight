@@ -10,6 +10,7 @@
  */
 import type { Disk } from "disk";
 import { archil, getJson, putJson } from "../lib/archil.js";
+import type { PlaceCheck } from "../lib/sf-check.js";
 
 export type FightEntry = {
   id: string; disk: string; a: string; b: string; category: string; created_at: string; featured?: boolean;
@@ -143,3 +144,18 @@ export async function listCorrections(): Promise<CorrectionRequest[]> {
   const all = await Promise.all(keys.map((k) => getJson<CorrectionRequest>(reg, k)));
   return all.filter((x): x is CorrectionRequest => !!x).sort((x, y) => y.at.localeCompare(x.at));
 }
+
+// ---- "is it in San Francisco?" answers (src/lib/sf-check.ts), cached per typed name ----
+export type CachedPlace = PlaceCheck & { checked_at: string };
+const placeKey = (name: string) => `places/${slugify(name) || "x"}.json`;
+/** Places in SF are re-checked after 30 days (they can close); a "no" after a day (typos get fixed, places open). */
+export async function getCachedPlace(name: string): Promise<CachedPlace | null> {
+  const p = await getJson<CachedPlace>(await registryDisk(), placeKey(name));
+  if (!p) return null;
+  const maxAge = (p.status === "in_sf" ? 30 : 1) * 86_400_000;
+  return Date.now() - Date.parse(p.checked_at) < maxAge ? p : null;
+}
+export async function putCachedPlace(p: PlaceCheck) {
+  await putJson(await registryDisk(), placeKey(p.query), { ...p, checked_at: new Date().toISOString() });
+}
+

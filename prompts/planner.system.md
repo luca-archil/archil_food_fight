@@ -12,7 +12,9 @@ each restaurant's signature dish or what it is best known for.
 
 Use **WebSearch** to find each restaurant's official site or a recent listing, then read it with **Bash: `sff-fetch <url>`**
 (the only allowed way to read a page; Yelp, Google Maps, Beli and Tripadvisor are refused — don't try them).
-Decide for each: `"open"` (currently operating), `"closed"` (permanently closed or moved out of SF), or `"unknown"`.
+Decide for each: `"open"` (currently operating inside the City and County of San Francisco), `"closed"` (permanently
+closed, or not in the city of San Francisco at all: Oakland, Berkeley, Daly City, South San Francisco and the rest of the
+Bay Area count as outside; a place with at least one location in the city is fine), or `"unknown"`.
 Spend at most {{max_fetches}} fetches in total. A temporary closure or holiday hours counts as `"open"`.
 
 ## 2. Write {{min_q}}–{{max_q}} focus questions

@@ -104,7 +104,8 @@ timeout: the routes that start runs set `maxDuration = 800` (Vercel Pro). A figh
 
 ## Fair play
 
-Verdicts are the agents' read of public, cited sources — a fun argument, not objective truth. Claims are about food
+Both places must be in the city of San Francisco: the site looks each one up (Claude with web search) before a
+fight is created, and the planner checks again. Verdicts are the agents' read of public, cited sources — a fun argument, not objective truth. Claims are about food
 and places, never about people; no health or safety allegations. Only short quotes and links are shown publicly. Every
 fight page has a "request a correction" form for owners.
 

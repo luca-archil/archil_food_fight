@@ -7,10 +7,8 @@ export function SiteHeader() {
     <header className={styles.nav}>
       <div className={`wrap ${styles.navInner}`}>
         <Link href="/" className={styles.logo} aria-label="SF Food Fights home">
-          <span className={styles.logoMark} aria-hidden>
-            <i className={styles.dotRed} />
-            <i className={styles.dotBlue} />
-          </span>
+          {/* eslint-disable-next-line @next/next/no-img-element -- small static emblem, sized up front */}
+          <img src="/brand/emblem-160.png" alt="" width={40} height={40} className={styles.logoMark} />
           <span className="display">SF Food Fights</span>
         </Link>
         <nav className={styles.navLinks} aria-label="Main">
