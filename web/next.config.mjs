@@ -11,6 +11,8 @@ export default {
   devIndicators: false,
   // The orchestrator code (../src: Archil SDK helpers, verdict math) is shared with the CLI.
   experimental: { externalDir: true },
+  // The repo root (it holds ../src and its own lockfile), so production bundles trace the shared code correctly.
+  outputFileTracingRoot: fileURLToPath(new URL("..", import.meta.url)),
   serverExternalPackages: ["disk"],
   webpack(config) {
     // ../src uses NodeNext-style "./x.js" imports of .ts files
