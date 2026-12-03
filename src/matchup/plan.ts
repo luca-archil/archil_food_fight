@@ -1,4 +1,5 @@
 import { readFile } from "node:fs/promises";
+import { asset } from "../lib/assets.js";
 import type { Disk } from "disk";
 import { archil, putJson } from "../lib/archil.js";
 import type { ResearchTask } from "../agents/researcher.js";
@@ -25,7 +26,7 @@ export async function createMatchupDisk(a: string, b: string, category: string, 
   const id = `mu-${stamp()}`;
   const { disk } = await archil().disks.create({ name: `sff-${id}` });
   const matchup: Matchup = { id, category, restaurant_a: a, restaurant_b: b, created_by: createdBy, created_at: new Date().toISOString() };
-  const rubric = JSON.parse(await readFile("data/rubric.json", "utf8")) as Rubric;
+  const rubric = JSON.parse(await readFile(asset("data/rubric.json"), "utf8")) as Rubric;
   await putJson(disk, "matchup.json", matchup);
   await putJson(disk, "rubric.json", rubric);
   // Index it on the registry disk (site home page, dedup). Optional so the CLI still works without a registry.

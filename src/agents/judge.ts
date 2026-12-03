@@ -1,4 +1,5 @@
 import { readFile } from "node:fs/promises";
+import { asset } from "../lib/assets.js";
 import type { Disk, Sandbox } from "disk";
 import { MNT, sh } from "../lib/archil.js";
 import type { EventLog } from "../lib/events.js";
@@ -44,8 +45,8 @@ export async function runJudge(o: JudgeOptions): Promise<JudgeResult> {
     fork_instruction: o.forkInstruction ? `\nThis is a fork. Extra instruction: **${o.forkInstruction}**\n` : "",
   };
   await sh(sb, `mkdir -p ${runDir}`);
-  await uploadText(sb, `${runDir}/system.md`, render(await readFile("prompts/judge.system.md", "utf8"), vars));
-  await uploadText(sb, `${runDir}/user.md`, render(await readFile("prompts/judge.user.md", "utf8"), vars));
+  await uploadText(sb, `${runDir}/system.md`, render(await readFile(asset("prompts/judge.system.md"), "utf8"), vars));
+  await uploadText(sb, `${runDir}/user.md`, render(await readFile(asset("prompts/judge.user.md"), "utf8"), vars));
 
   const usage: AgentUsage = {};
   const archilMs: Record<string, number> = {};

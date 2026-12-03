@@ -1,23 +1,27 @@
 /**
- * Start a fight or a what-if from the site: spawns the orchestrator (`scripts/matchup.ts` / `scripts/fork.ts`) as a
- * detached process. Guards (spec §12): signed-in user, kill switch (SFF_RUNS_ENABLED), per-user and global daily caps
+ * Start a fight or a what-if from the site. The orchestrator (src/run/matchup.ts / src/run/fork.ts, shared with the
+ * CLI) runs in this server process, kept alive past the response with `after()`: serverless hosts stop detached
+ * processes when the request ends. The routes that call this set `maxDuration` to cover a whole run.
+ * Guards (spec §12): signed-in user, kill switch (SFF_RUNS_ENABLED), per-user and global daily caps
  * (counted on the registry disk), dedup of identical fights, light moderation of what-if instructions.
  */
-import { spawn } from "node:child_process";
-import path from "node:path";
-import { mkdir, open, readFile } from "node:fs/promises";
+import { after } from "next/server";
 import { getMatchup, listMatchups } from "./matchups";
 import { overLimit, recordUsage } from "./limits";
 import type { User } from "./auth";
-
-// Next runs with cwd = web/; the orchestrator lives in the repo root.
-const ROOT = path.resolve(process.cwd(), "..") + "/";
+import { runMatchup } from "../../../src/run/matchup.js";
+import { runFork } from "../../../src/run/fork.js";
+import { stamp } from "../../../src/matchup/plan.js";
 
 export function runsEnabled() {
   return process.env.SFF_RUNS_ENABLED === "1";
 }
 
-const flags = () => (process.env.SFF_RUN_FLAGS ?? "--firewall --broker").split(/\s+/).filter(Boolean);
+/** SFF_RUN_FLAGS: the CLI flags the site runs with (default "--firewall --broker"; "--cheap" = 1 researcher per side). */
+function runFlags() {
+  const f = new Set((process.env.SFF_RUN_FLAGS ?? "--firewall --broker").split(/\s+/).filter(Boolean));
+  return { firewall: f.has("--firewall"), broker: f.has("--broker"), cheap: f.has("--cheap") };
+}
 
 export type StartResult = { ok: true; disk: string; existing?: boolean } | { ok: false; status: number; error: string };
 
@@ -40,30 +44,17 @@ export async function startMatchup(user: User | null, input: { a: string; b: str
   const limited = await overLimit(user.login);
   if (limited) return { ok: false, status: 429, error: limited };
 
-  await mkdir(`${ROOT}results`, { recursive: true });
-  const logPath = `${ROOT}results/web-run-${Date.now()}.log`;
-  const log = await open(logPath, "w");
-  const child = spawn("npx", ["tsx", "--env-file-if-exists=.env", "scripts/matchup.ts", "--a", a, "--b", b, "--category", category, "--created-by", user.login, ...flags()], {
-    cwd: ROOT,
-    detached: true,
-    stdio: ["ignore", log.fd, log.fd],
-    env: { ...process.env },
-  });
-  child.unref();
-  await log.close();
-
-  // The orchestrator prints "disk dsk-…" right after creating the disk (a few seconds).
-  for (let i = 0; i < 60; i++) {
-    await new Promise((r) => setTimeout(r, 500));
-    const out = await readFile(logPath, "utf8").catch(() => "");
-    const m = out.match(/disk (dsk-[0-9a-f]+)/);
-    if (m) {
-      await recordUsage(user.login, { kind: "fight", id: m[1], disk: m[1], detail: `${a} vs ${b} — ${category}` });
-      return { ok: true, disk: m[1] };
-    }
-    if (child.exitCode !== null) break;
+  // The run keeps going after the response; the visitor is sent to the fight's page as soon as its disk exists.
+  let onDisk!: (id: string) => void;
+  const diskId = new Promise<string>((r) => (onDisk = r));
+  const run = runMatchup({ a, b, category, createdBy: user.login, ...runFlags(), onDisk }).catch((e) => ({ ok: false as const, outcome: "failed" as const, error: String(e), diskId: undefined, summary: {} }));
+  after(() => run.then((r) => console.log(`[fight] ${a} vs ${b}: ${r.outcome}${r.error ? ` (${r.error})` : ""}`, JSON.stringify(r.summary))));
+  const first = await Promise.race([diskId, run.then(() => null), new Promise<null>((r) => setTimeout(() => r(null), 30_000))]);
+  if (first) {
+    await recordUsage(user.login, { kind: "fight", id: first, disk: first, detail: `${a} vs ${b} — ${category}` });
+    return { ok: true, disk: first };
   }
-  return { ok: false, status: 500, error: "The orchestrator didn't start. Check the run log on the server." };
+  return { ok: false, status: 500, error: "The fight couldn't start. Try again in a minute." };
 }
 
 // ---- forks ----
@@ -86,17 +77,9 @@ export async function startFork(user: User | null, disk: string, input: { from?:
   const limited = await overLimit(user.login);
   if (limited) return { ok: false, status: 429, error: limited };
 
-  const name = `fork-${new Date().toISOString().replace(/[-:]/g, "").replace(/\..*/, "").replace("T", "-").toLowerCase()}`;
-  await mkdir(`${ROOT}results`, { recursive: true });
-  const log = await open(`${ROOT}results/web-${name}.log`, "w");
-  const child = spawn("npx", ["tsx", "--env-file-if-exists=.env", "scripts/fork.ts", "--disk", disk, "--from", from, "--instruction", instruction, "--name", name, "--by", user.login, ...flags()], {
-    cwd: ROOT,
-    detached: true,
-    stdio: ["ignore", log.fd, log.fd],
-    env: { ...process.env },
-  });
-  child.unref();
-  await log.close();
+  const name = `fork-${stamp()}`;
+  const run = runFork({ disk, from, instruction, name, by: user.login, ...runFlags() }).catch((e) => ({ status: "failed", error: String(e) }));
+  after(() => run.then((r) => console.log(`[what-if] ${name} on ${disk}: ${r.status}${r.error ? ` (${r.error})` : ""}`)));
   await recordUsage(user.login, { kind: "fork", id: name, disk, detail: instruction });
   return { ok: true, name };
 }

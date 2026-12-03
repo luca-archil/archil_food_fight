@@ -5,6 +5,8 @@ import { fileURLToPath } from "node:url";
 const rootEnv = fileURLToPath(new URL("../.env", import.meta.url));
 if (existsSync(rootEnv)) process.loadEnvFile(rootEnv);
 
+const RUN_FILES = ["../prompts/**/*", "../data/**/*", "../sandbox/bin/**/*"];
+
 /** @type {import('next').NextConfig} */
 export default {
   reactStrictMode: true,
@@ -14,6 +16,11 @@ export default {
   // The repo root (it holds ../src and its own lockfile), so production bundles trace the shared code correctly.
   outputFileTracingRoot: fileURLToPath(new URL("..", import.meta.url)),
   serverExternalPackages: ["disk"],
+  // Files the orchestrator reads at run time (src/lib/assets.ts): bundle them with the routes that start runs.
+  outputFileTracingIncludes: {
+    "/api/matchups": RUN_FILES,
+    "/api/matchups/[disk]/forks": RUN_FILES,
+  },
   webpack(config) {
     // ../src uses NodeNext-style "./x.js" imports of .ts files
     config.resolve.extensionAlias = { ".js": [".ts", ".tsx", ".js"] };

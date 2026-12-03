@@ -58,7 +58,8 @@ Every fight, every restaurant's research and the index that ties them together l
 ## Repo layout
 
 ```
-scripts/matchup.ts        the orchestrator (CLI): npm run matchup -- --a "…" --b "…" --category "…"
+src/run/                  the orchestrators (a fight, a what-if), shared by the CLI and the site
+scripts/matchup.ts        CLI: npm run matchup -- --a "…" --b "…" --category "…"  (npm run fork for a what-if)
 src/                      agents, Archil helpers, registry, profiles, validation, verdict math
 sandbox/bin/              runs inside agent sandboxes: task/agent wrappers (all locking + syncing), sff-fetch
 prompts/                  every agent prompt, as editable markdown
@@ -85,6 +86,21 @@ cd web && npm install && npm run dev    # http://localhost:3100
 
 Starting fights from the website is off unless `SFF_RUNS_ENABLED=1` (it's the kill switch; there's also a daily cap,
 `SFF_DAILY_RUN_CAP`). Re-weight an existing fight for its focus with `npm run reweigh -- --disk dsk-…`.
+
+## Deploying (Vercel)
+
+The site runs each fight inside the request that started it (Next.js `after()`), so a run needs a long function
+timeout: the routes that start runs set `maxDuration = 800` (Vercel Pro). A fight takes 4–6 minutes, a what-if ~2.
+
+- Root Directory: `web`. `web/vercel.json` also installs the repo root's dependencies (the shared `src/` needs them).
+- Environment variables:
+  - `ARCHIL_API_KEY`, `ARCHIL_REGION`, `ANTHROPIC_API_KEY`, `SFF_REGISTRY_DISK`
+  - `SFF_SESSION_SECRET` (e.g. `openssl rand -hex 32`), `SFF_SITE_URL` (the public URL, for the sign-in redirect)
+  - `SFF_GITHUB_CLIENT_ID`, `SFF_GITHUB_CLIENT_SECRET` (a GitHub OAuth app; callback `<SFF_SITE_URL>/api/auth/callback/github`)
+  - `SFF_ADMINS` (GitHub logins, comma-separated: they see `/admin`)
+  - `SFF_RUNS_ENABLED=1` to allow new runs; optional `SFF_USER_DAILY_RUNS`, `SFF_DAILY_RUN_CAP`, `SFF_ARCHIL_BONUS_RUNS`,
+    `SFF_RUN_FLAGS` (default `--firewall --broker`)
+- Run logs are in the host's function logs. Everything else (fights, usage, correction requests) lives on Archil disks.
 
 ## Fair play
 

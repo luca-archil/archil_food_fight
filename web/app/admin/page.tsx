@@ -6,7 +6,7 @@ import { funnel, GLOBAL_DAILY, USER_DAILY, usageList } from "@/server/limits";
 import { getMatchup } from "@/server/matchups";
 import { runsEnabled } from "@/server/runs";
 import { SiteFooter, SiteHeader } from "@/site/SiteHeader";
-import { listFights } from "../../../src/registry/registry.js";
+import { listCorrections, listFights } from "../../../src/registry/registry.js";
 import styles from "@/matchup/matchup.module.css";
 
 export const dynamic = "force-dynamic";
@@ -17,7 +17,7 @@ const when = (iso?: string) => (iso ? new Date(iso).toLocaleString("en-US", { mo
 
 export default async function Admin() {
   if (!isAdmin(await currentUser())) notFound();
-  const [usage, fights, fun] = await Promise.all([usageList(), listFights(), funnel()]);
+  const [usage, fights, fun, corrections] = await Promise.all([usageList(), listFights(), funnel(), listCorrections().catch(() => [])]);
   const views = await Promise.all(fights.map((f) => getMatchup(f.disk).catch(() => null)));
   const forks = views.flatMap((v) => (v ? v.forks.map((f) => ({ ...f, fight: `${v.a} vs ${v.b}` })) : []));
   const fightSpend = fights.reduce((s, f) => s + (f.cost_usd ?? 0), 0);
@@ -144,6 +144,30 @@ export default async function Admin() {
               ))
             ) : (
               <li className="muted">No what-ifs yet.</li>
+            )}
+          </ol>
+        </section>
+        <section className={styles.feed}>
+          <h3 className="display">Correction requests</h3>
+          <ol>
+            {corrections.length ? (
+              corrections.map((c) => (
+                <li key={c.at + c.contact}>
+                  <span className="mono muted">{when(c.at)}</span>{" "}
+                  {c.disk ? (
+                    <Link href={`/m/${c.disk}`} className={styles.src}>
+                      {c.disk}
+                    </Link>
+                  ) : (
+                    "—"
+                  )}{" "}
+                  · <b>{c.name || "no name"}</b> · {c.contact}
+                  <br />
+                  {c.message}
+                </li>
+              ))
+            ) : (
+              <li className="muted">No correction requests.</li>
             )}
           </ol>
         </section>

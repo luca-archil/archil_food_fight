@@ -1,4 +1,5 @@
 import { readFile } from "node:fs/promises";
+import { asset } from "../lib/assets.js";
 import type { Disk, Sandbox } from "disk";
 import { MNT, sh } from "../lib/archil.js";
 import type { EventLog } from "../lib/events.js";
@@ -108,8 +109,8 @@ export async function runResearcher(o: ResearcherOptions): Promise<ResearcherRes
   };
 
   await sh(sb, `mkdir -p ${runDir}`);
-  await uploadText(sb, `${runDir}/system.md`, render(await readFile("prompts/researcher.system.md", "utf8"), vars));
-  await uploadText(sb, `${runDir}/user.md`, render(await readFile(`prompts/${o.userPrompt ?? "researcher.user"}.md`, "utf8"), vars));
+  await uploadText(sb, `${runDir}/system.md`, render(await readFile(asset("prompts/researcher.system.md"), "utf8"), vars));
+  await uploadText(sb, `${runDir}/user.md`, render(await readFile(asset(`prompts/${o.userPrompt ?? "researcher.user"}.md`), "utf8"), vars));
   if (o.dry) await uploadText(sb, `${runDir}/dry-agent.sh`, DRY_AGENT);
 
   const usage: AgentUsage = {};

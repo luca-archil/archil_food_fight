@@ -4,6 +4,8 @@ import { currentUser } from "@/server/auth";
 import { clientIp, rateLimit } from "@/server/limits";
 
 export const dynamic = "force-dynamic";
+/** The what-if runs inside this request (after the response): Vercel Pro allows up to 800 s. */
+export const maxDuration = 800;
 
 export async function POST(req: Request, ctx: { params: Promise<{ disk: string }> }) {
   const { disk } = await ctx.params;

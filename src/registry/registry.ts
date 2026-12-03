@@ -128,3 +128,18 @@ export async function getUser(login: string): Promise<UserRecord | null> {
 export async function putUser(u: UserRecord) {
   await putJson(await registryDisk(), userKey(u.login), u);
 }
+
+// ---- correction requests ("Owner? Request a correction") ----
+export type CorrectionRequest = { at: string; disk: string; name: string; contact: string; message: string };
+
+export async function addCorrection(c: CorrectionRequest) {
+  const key = `corrections/${c.at.replace(/[:.]/g, "-")}-${Math.random().toString(36).slice(2, 8)}.json`;
+  await putJson(await registryDisk(), key, c);
+}
+
+export async function listCorrections(): Promise<CorrectionRequest[]> {
+  const reg = await registryDisk();
+  const keys = (await reg.listObjects("corrections/", { recursive: true })).objects.map((o) => o.key).filter((k) => k.endsWith(".json"));
+  const all = await Promise.all(keys.map((k) => getJson<CorrectionRequest>(reg, k)));
+  return all.filter((x): x is CorrectionRequest => !!x).sort((x, y) => y.at.localeCompare(x.at));
+}

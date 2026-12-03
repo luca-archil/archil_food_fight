@@ -5,6 +5,8 @@ import { currentUser } from "@/server/auth";
 import { clientIp, rateLimit } from "@/server/limits";
 
 export const dynamic = "force-dynamic";
+/** The fight runs inside this request (after the response): Vercel Pro allows up to 800 s. */
+export const maxDuration = 800;
 
 export async function GET() {
   return NextResponse.json({ matchups: await listMatchups() });

@@ -1,4 +1,5 @@
 import { readFile } from "node:fs/promises";
+import { asset } from "../lib/assets.js";
 import type { Disk, Sandbox, SandboxNetwork } from "disk";
 import { archil, MNT, ms, REGION, sandboxName, sh } from "../lib/archil.js";
 
@@ -173,7 +174,7 @@ export async function uploadTools(sb: Sandbox) {
   await sh(sb, "mkdir -p /opt/sff/bin /opt/sff/run");
   for (const f of TOOL_FILES) {
     const dest = `/opt/sff/bin/${f.split("/").pop()}`;
-    await sb.files.uploadFile(await readFile(f), dest, { mode: 0o755 });
+    await sb.files.uploadFile(await readFile(asset(f)), dest, { mode: 0o755 });
   }
   // `sff-fetch` on PATH for the agent.
   const r = await sh(sb, "ln -sf /opt/sff/bin/sff-fetch.mjs /opt/sff/bin/sff-fetch && /opt/sff/bin/sff-fetch 2>&1 | head -1");
