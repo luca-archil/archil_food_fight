@@ -84,18 +84,46 @@ async function installClaudeCode(sb: Sandbox) {
 /**
  * A stopped sandbox with Claude Code installed and no disks mounted. Agent sandboxes are forks of it, so each agent
  * skips the npm install (Archil sandbox fork = checkpoint + branch of the template's root disk).
+ *
+ * Built safely: the install runs in a `<name>-build-<random>` sandbox, and only a finished build is forked to the real
+ * name — so a sandbox with the template's name is always complete, even if a run dies mid-build. One build per process
+ * (agents start in parallel); if another process finishes first, its template is used and ours is discarded. The
+ * finished build stays, stopped, as the template's parent (one per Claude Code version).
  */
-export async function ensureTemplate(timings?: Record<string, number>): Promise<Sandbox> {
-  const client = archil();
-  let tpl = (await client.sandboxes.list()).find((s) => s.name === TEMPLATE_NAME);
+let templateP: Promise<Sandbox> | undefined;
+export function ensureTemplate(timings?: Record<string, number>): Promise<Sandbox> {
+  templateP ??= buildTemplate(timings).catch((e) => {
+    templateP = undefined;
+    throw e;
+  });
+  return templateP;
+}
+
+async function findTemplate(): Promise<Sandbox | undefined> {
+  // Exact-name match on our side too: never trust a server-side filter alone.
+  return (await archil().sandboxes.list({ name: TEMPLATE_NAME })).find((s) => s.name === TEMPLATE_NAME);
+}
+
+async function buildTemplate(timings?: Record<string, number>): Promise<Sandbox> {
+  let tpl = await findTemplate();
   if (!tpl) {
     console.log(`  building agent template ${TEMPLATE_NAME} (one-time)…`);
-    const [created, createMs] = await ms(() =>
-      client.sandboxes.create({ name: TEMPLATE_NAME, baseImage: BASE_IMAGE, vcpuCount: VCPU, memSizeMiB: MEM_MIB, maxTtlSeconds: TEMPLATE_TTL_S }),
+    const buildName = sandboxName(TEMPLATE_NAME, "build", Math.random().toString(36).slice(2, 8));
+    const [build, createMs] = await ms(() =>
+      archil().sandboxes.create({ name: buildName, baseImage: BASE_IMAGE, vcpuCount: VCPU, memSizeMiB: MEM_MIB, maxTtlSeconds: TEMPLATE_TTL_S }),
     );
-    tpl = created;
-    const [, installMs] = await ms(() => installClaudeCode(tpl!));
-    if (timings) Object.assign(timings, { template_create_ms: createMs, template_install_ms: installMs });
+    try {
+      const [, installMs] = await ms(() => installClaudeCode(build));
+      if (timings) Object.assign(timings, { template_create_ms: createMs, template_install_ms: installMs });
+      await build.stop();
+      tpl = await build.fork({ name: TEMPLATE_NAME });
+      // The build stays (stopped) as the template's parent: Archil can't delete a sandbox that has forks.
+    } catch (e) {
+      // Install failed, or another process forked its template first: discard our build (it has no forks).
+      await destroySandbox(build);
+      tpl = await findTemplate();
+      if (!tpl) throw e;
+    }
   }
   if (tpl.status !== "stopped") await tpl.stop();
   return tpl;

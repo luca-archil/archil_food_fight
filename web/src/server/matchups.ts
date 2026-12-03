@@ -103,12 +103,12 @@ async function loadMatchup(diskId: string): Promise<MatchupView> {
   const tasks = (await Promise.all(taskKeys.map((f) => getJson<{ id: string; side: Side; criterion: string; question: string }>(disk, f.key)))).flatMap((t) => (t ? [{ id: t.id, side: t.side, criterion: t.criterion, question: t.question }] : []));
 
   const lastStart = events.findLastIndex((e) => e.type === "run_started");
-  const finished = events.slice(lastStart + 1).some((e) => e.type === "run_finished");
+  const finished = events.slice(lastStart + 1).some((e) => e.type === "run_finished") || silentSince(events, m.created_at);
   // Product decision: one shared card — Balanced — plus each viewer's own Custom weights.
   // Older disks also carry Purist/Late Night/Cheap Eats/Date Night; they aren't shown.
   const all = rubric?.presets ?? {};
   const presets = all.balanced ? { balanced: all.balanced } : Object.fromEntries(Object.entries(all).slice(0, 1));
-  const status = deriveStatus(events, verdict);
+  const status = deriveStatus(events, verdict, m.created_at);
   const balanced = verdict ? decide(verdict, (presets.balanced ?? Object.values(presets)[0])?.weights ?? {}) : null;
   return {
     disk: diskId,
@@ -134,8 +134,17 @@ async function loadMatchup(diskId: string): Promise<MatchupView> {
   };
 }
 
-function deriveStatus(events: MatchupEvent[], verdict: Verdict | null): MatchupStatus {
+/**
+ * A run whose orchestrator died (server restart, crash) never logs run_finished. Every stage logs well within this
+ * (agents time out after ≤ 7 min), so a run that has been silent this long is treated as stopped — the page stops
+ * saying "live" and the same fight can be started again. A resume brings it back to life.
+ */
+const STALE_MS = 30 * 60_000;
+const silentSince = (events: MatchupEvent[], fallback: string) => Date.now() - Date.parse(events.at(-1)?.ts ?? fallback) > STALE_MS;
+
+function deriveStatus(events: MatchupEvent[], verdict: Verdict | null, createdAt: string): MatchupStatus {
   if (verdict) return "judged";
+  if (silentSince(events, createdAt)) return "failed";
   const has = (t: string) => events.some((e) => e.type === t);
   const last = events.at(-1);
   if (last?.type === "run_finished" || last?.type === "error") return "failed";
@@ -207,7 +216,8 @@ export async function getFork(diskId: string, name: string): Promise<MatchupView
   ]);
   const fork: ForkSummary = rec ?? { name, parent_disk: diskId, from: "research_done", checkpoint: "", instruction: "", branch: name, status: "starting", created_at: new Date().toISOString() };
   const events = parseEvents(eventsText);
-  const status: MatchupStatus = verdict ? "judged" : fork.status === "failed" ? "failed" : events.some((e) => e.type === "judge_started") ? "judging" : events.length ? "arguing" : "queued";
+  const stalled = !verdict && fork.status === "running" && silentSince(events, fork.created_at);
+  const status: MatchupStatus = verdict ? "judged" : fork.status === "failed" || stalled ? "failed" : events.some((e) => e.type === "judge_started") ? "judging" : events.length ? "arguing" : "queued";
   const balanced = verdict ? decide(verdict, (parent.presets.balanced ?? Object.values(parent.presets)[0])?.weights ?? {}) : null;
   return {
     ...parent,
@@ -217,7 +227,7 @@ export async function getFork(diskId: string, name: string): Promise<MatchupView
     winner: balanced?.winner,
     score: balanced ? { a: balanced.a, b: balanced.b } : undefined,
     files: listing.objects.filter((o) => !o.key.endsWith("/") && !/\/log\/agents\//.test(o.key)).map((o) => ({ key: o.key.slice(base.length + 1), size: o.size })),
-    finished: fork.status === "judged" || fork.status === "failed",
+    finished: fork.status === "judged" || fork.status === "failed" || stalled,
     fork,
     run_by: await runBy(fork.forked_by),
     fetched_at: new Date().toISOString(),

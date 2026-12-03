@@ -43,7 +43,7 @@ export async function startMatchup(user: User | null, input: { a: string; b: str
   await mkdir(`${ROOT}results`, { recursive: true });
   const logPath = `${ROOT}results/web-run-${Date.now()}.log`;
   const log = await open(logPath, "w");
-  const child = spawn("npx", ["tsx", "--env-file=.env", "scripts/matchup.ts", "--a", a, "--b", b, "--category", category, "--created-by", user.login, ...flags()], {
+  const child = spawn("npx", ["tsx", "--env-file-if-exists=.env", "scripts/matchup.ts", "--a", a, "--b", b, "--category", category, "--created-by", user.login, ...flags()], {
     cwd: ROOT,
     detached: true,
     stdio: ["ignore", log.fd, log.fd],
@@ -89,7 +89,7 @@ export async function startFork(user: User | null, disk: string, input: { from?:
   const name = `fork-${new Date().toISOString().replace(/[-:]/g, "").replace(/\..*/, "").replace("T", "-").toLowerCase()}`;
   await mkdir(`${ROOT}results`, { recursive: true });
   const log = await open(`${ROOT}results/web-${name}.log`, "w");
-  const child = spawn("npx", ["tsx", "--env-file=.env", "scripts/fork.ts", "--disk", disk, "--from", from, "--instruction", instruction, "--name", name, "--by", user.login, ...flags()], {
+  const child = spawn("npx", ["tsx", "--env-file-if-exists=.env", "scripts/fork.ts", "--disk", disk, "--from", from, "--instruction", instruction, "--name", name, "--by", user.login, ...flags()], {
     cwd: ROOT,
     detached: true,
     stdio: ["ignore", log.fd, log.fd],

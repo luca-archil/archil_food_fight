@@ -6,9 +6,9 @@
  *   npm run fork -- --disk dsk-… --name fork-… --resume      re-mount the existing branch and run only what's missing
  *
  *  1. `createBranch` from the parent's checkpoint: the branch has exactly the disk as it was after that round.
- *  2. A token for this fork only (`createToken`). Every agent sandbox mounts the *branch* with it (sandbox mounts and
- *     the S3 API can't address branches), then the token is revoked before any agent starts — a live mount keeps
- *     working, so a token an agent could find in /proc is already dead.
+ *  2. One single-use token per sandbox. Each agent sandbox mounts the *branch* with its token (sandbox mounts and the
+ *     S3 API can't address branches); the mount uses the token up, so one an agent finds in /proc can't mount again.
+ *     Tokens are revoked only after the run: revoking (or a token expiring) cuts off live mounts made with it.
  *  3. Re-run the rounds after the checkpoint on the branch with the instruction: from research_done → both cases,
  *     both rebuttals, judge; from rebuttals_done → judge only. Leads and judge have no web or shell tools.
  *  4. Checkpoint `verdict` on the branch; mirror the fork's outputs to `forks/<name>/` on the parent disk (that's
@@ -72,6 +72,8 @@ const rec: ForkRecord = prior
 const save = () => putJson(disk, `${base}/fork.json`, rec);
 
 const tokenIds: string[] = [];
+/** Longest fork so far ≈ 12 min (4 lead rounds ≤ 4 min each in pairs + judge ≤ 7 min); a token expiring mid-run cuts the mount off. */
+const TOKEN_TTL = "2h";
 try {
   const m = (await getJson<Matchup>(disk, "matchup.json"))!;
   const rubric = (await getJson<Rubric>(disk, "rubric.json"))!;
@@ -94,13 +96,14 @@ try {
   const rebutted = prior && (await disk.headObject(`${base}/rebuttals/a.md`)) && (await disk.headObject(`${base}/rebuttals/b.md`));
   const argue = from === "research_done" && !rebutted;
 
-  // 2. Sandboxes on the branch: create all, mount all with a per-fork token, revoke the token, then run agents.
+  // 2. Sandboxes on the branch: create all, mount each with its own single-use token, then run agents.
   const roles = argue ? ["a-lead-c", "b-lead-c", "a-lead-r", "b-lead-r", "judge"] : ["judge"];
-  // One token per sandbox: single use (consumed by that sandbox's mount) and expiring in 30 minutes, then revoked as
-  // soon as every sandbox has mounted — a token an agent could find in /proc is consumed, expiring and revoked.
+  // One token per sandbox: single use (consumed by that sandbox's mount). Don't revoke or let it expire mid-run — the
+  // server cuts off live mounts when their token is removed or expires — so the TTL covers the longest fork with room
+  // to spare, and the tokens are revoked in the cleanup below.
   const toks = new Map<string, { token: string; identifier: string }>();
   for (const role of roles) {
-    const u = (await disk.addUser({ type: "token", nickname: `fork ${name} ${role}`, ttl: "30m", oneUse: true })) as { token?: string; identifier?: string };
+    const u = (await disk.addUser({ type: "token", nickname: `fork ${name} ${role}`, ttl: TOKEN_TTL, oneUse: true })) as { token?: string; identifier?: string };
     if (!u.token || !u.identifier) throw new Error("server did not return a token");
     toks.set(role, { token: u.token, identifier: u.identifier });
     tokenIds.push(u.identifier);
@@ -117,17 +120,13 @@ try {
       await events.emit({ agent: role.startsWith("judge") ? "judge" : role.slice(0, 6), role: "orchestrator", type: "branch_mounted", sandbox: role, ms: Number(r.stdout.match(/ms=(\d+)/)?.[1]) });
     }),
   );
-  t = performance.now();
-  await Promise.all(tokenIds.map((id) => disk.removeTokenUser(id)));
-  tokenIds.length = 0;
-  await events.emit({ agent: "orchestrator", role: "orchestrator", type: "token_revoked", ms: Math.round(performance.now() - t), mounts: roles.length, one_use: true, ttl: "30m" });
 
   const read = async (sb: Sandbox, path: string) => {
     const r = await sh(sb, `cat ${shq(`${MNT}/${path}`)}`);
     if (r.exitCode) throw new Error(`can't read ${path} on the branch`);
     return r.stdout;
   };
-  // Never mirror anything that contains the (already revoked) token.
+  // Never mirror anything that contains a mount token.
   const mirror = async (key: string, body: string) => {
     if ([...toks.values()].some((x) => body.includes(x.token))) throw new Error(`refusing to publish ${key}: contains the mount token`);
     await disk.putObject(`${base}/${key}`, body, key.endsWith(".json") ? "application/json" : "text/markdown");
@@ -192,11 +191,13 @@ try {
   rec.error = e instanceof Error ? e.message : String(e);
   console.error(`Fork failed: ${rec.error}`);
 } finally {
-  await Promise.all(tokenIds.map((id) => disk.removeTokenUser(id).catch(() => {})));
+  // Sandboxes first (their mounts end with them), then the tokens.
   for (const sb of sandboxes) {
     const c = await destroySandbox(sb);
     if (c) costs.push(c);
   }
+  const revoked = (await Promise.all(tokenIds.map((id) => disk.removeTokenUser(id).then(() => 1, () => 0)))).reduce<number>((x, y) => x + y, 0);
+  if (tokenIds.length) await events.emit({ agent: "orchestrator", role: "orchestrator", type: "token_revoked", mounts: tokenIds.length, revoked, one_use: true, ttl: TOKEN_TTL });
   const llmUsd = llm.reduce((s, x) => s + x.cost_usd, 0);
   rec.cost_usd = Math.round((llmUsd + costs.reduce((s, c) => s + (c.list_usd ?? c.cost_usd ?? 0), 0)) * 1000) / 1000;
   rec.finished_at ??= new Date().toISOString();

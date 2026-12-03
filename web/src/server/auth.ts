@@ -85,6 +85,15 @@ export function isAdmin(u: User | null) {
   return (process.env.SFF_ADMINS ?? "").split(",").map((s) => s.trim().toLowerCase()).filter(Boolean).includes(u.login.toLowerCase());
 }
 
+/**
+ * The site's public origin for OAuth callbacks and redirects. Behind a host's proxy the request URL can carry an
+ * internal address (http://localhost:3000), so production uses SFF_SITE_URL.
+ */
+export function siteOrigin(req: Request): string {
+  const env = process.env.SFF_SITE_URL?.trim().replace(/\/+$/, "");
+  return env ? new URL(env).origin : new URL(req.url).origin;
+}
+
 /** Only allow same-site relative redirects after sign-in. */
 export function safeNext(next: string | null | undefined) {
   return next && next.startsWith("/") && !next.startsWith("//") ? next : "/";

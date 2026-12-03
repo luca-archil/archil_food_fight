@@ -37,7 +37,7 @@ export async function POST(req: Request, ctx: { params: Promise<{ disk: string }
   const root = path.resolve(process.cwd(), "..");
   await mkdir(path.join(root, "results"), { recursive: true });
   const log = await open(path.join(root, `results/web-deliver-${id}.log`), "w");
-  const child = spawn("npx", ["tsx", "--env-file=.env", "scripts/deliver.ts", "--disk", disk, "--to", to, "--id", id, "--by", user.login], {
+  const child = spawn("npx", ["tsx", "--env-file-if-exists=.env", "scripts/deliver.ts", "--disk", disk, "--to", to, "--id", id, "--by", user.login], {
     cwd: root,
     detached: true,
     stdio: ["ignore", log.fd, log.fd],

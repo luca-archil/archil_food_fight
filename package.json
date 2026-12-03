@@ -21,11 +21,11 @@
     "deliver": "tsx --env-file-if-exists=.env scripts/deliver.ts"
   },
   "dependencies": {
-    "disk": "1.18.1"
+    "disk": "1.18.1",
+    "tsx": "4.23.15"
   },
   "devDependencies": {
     "@types/node": "24.19.3",
-    "tsx": "4.23.15",
     "typescript": "5.9.3"
   }
 }
