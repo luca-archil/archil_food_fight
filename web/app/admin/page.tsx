@@ -61,8 +61,7 @@ export default async function Admin() {
             ))}
           </ol>
           <p className="muted" style={{ fontSize: 14 }}>
-            {fun.disks} distinct Archil disk{fun.disks === 1 ? "" : "s"} received a fight. A delivery means the person made a disk and a token in
-            their own Archil account.
+            &ldquo;Archil account&rdquo; is self-declared (honor system); it unlocks bonus runs.
           </p>
           <div className={styles.tableWrap}>
             <table className={styles.table}>
@@ -73,8 +72,8 @@ export default async function Admin() {
                   <th>Last seen</th>
                   <th>Fights</th>
                   <th>What-ifs</th>
-                  <th>Deliveries</th>
-                  <th>Their disks</th>
+                  <th>Archil account</th>
+                  <th>Shows name</th>
                 </tr>
               </thead>
               <tbody>
@@ -87,11 +86,8 @@ export default async function Admin() {
                     <td>{when(r.person?.last_seen)}</td>
                     <td>{r.fights}</td>
                     <td>{r.whatifs}</td>
-                    <td>
-                      {r.delivered}
-                      {r.tried > r.delivered ? <span className="muted"> ({r.tried - r.delivered} failed)</span> : ""}
-                    </td>
-                    <td className="mono">{r.disks.join(", ") || "—"}</td>
+                    <td>{r.archil ? "yes" : "—"}</td>
+                    <td>{r.show_name ? "yes" : "—"}</td>
                   </tr>
                 ))}
               </tbody>

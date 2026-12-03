@@ -3,7 +3,7 @@
  * Disk credentials (ARCHIL_API_KEY) never leave this module; the browser only sees MatchupView JSON.
  */
 import { archil, getJson, getText } from "../../../src/lib/archil.js";
-import { getUser, listFights, type FightEntry } from "../../../src/registry/registry.js";
+import { getUser, listFights, showsName, type FightEntry } from "../../../src/registry/registry.js";
 import type { Disk } from "disk";
 import { decide } from "../lib/decide";
 import type { Claim, Criterion, ForkSummary, MatchupEvent, MatchupStatus, MatchupSummary, MatchupView, Preset, RunBy, Side, Verdict } from "../lib/types";
@@ -15,7 +15,7 @@ export async function readIndex(): Promise<FightEntry[]> {
 
 // ---- which disks the site may touch: only fight disks listed in the registry ----
 // The server's API key can read every disk in the org, and every page/API route takes a disk id from the URL. Only
-// ids in the registry (fights/*.json, written when a fight's disk is created) are ever read, branched or delivered,
+// ids in the registry (fights/*.json, written when a fight's disk is created) are ever read or branched,
 // so nothing else in the org is reachable through the site, even with a guessed id.
 let known: { at: number; ids: Promise<Set<string>> } | undefined;
 const KNOWN_TTL_MS = 30_000;
@@ -64,14 +64,11 @@ export async function getMatchup(diskId: string): Promise<MatchupView> {
 
 type RawMatchup = { id: string; category: string; restaurant_a: string; restaurant_b: string; created_at: string; created_by?: string };
 
-/**
- * Public attribution is opt-in: only people who connected their own Archil disk (sent a fight to it) get their name
- * on the fights and what-ifs they run. Everyone else stays anonymous.
- */
+/** Public attribution is opt-in ("Show my GitHub name on fights I run"); everyone else stays anonymous. */
 async function runBy(login: string | undefined): Promise<RunBy | undefined> {
   if (!login || login === "cli") return undefined;
   const u = await getUser(login).catch(() => null);
-  if (!u?.connected_at) return undefined;
+  if (!u || !showsName(u)) return undefined;
   const gh = u.provider === "github";
   return { login, provider: u.provider, avatar: gh ? `https://github.com/${encodeURIComponent(login)}.png?size=64` : undefined, profile: gh ? `https://github.com/${encodeURIComponent(login)}` : undefined };
 }

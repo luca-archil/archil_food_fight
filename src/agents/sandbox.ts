@@ -45,7 +45,7 @@ export type AgentSandboxOptions = {
   subdirectory?: string;
   /** start with no disk mounted (forks mount a branch themselves with `archil mount --branch`) */
   noMount?: boolean;
-  /** mount the disk read-only (deliveries read the fight and must not change it) */
+  /** mount the disk read-only (for jobs that only read a fight) */
   readOnly?: boolean;
 };
 

@@ -5,31 +5,32 @@
  * one server; swap for a shared store when there are several).
  */
 import { putJson } from "../../../src/lib/archil.js";
-import { getUser, putUser, registryDisk } from "../../../src/registry/registry.js";
+import { getUser, hasArchil, putUser, registryDisk, showsName } from "../../../src/registry/registry.js";
 
 export const USER_DAILY = Number(process.env.SFF_USER_DAILY_RUNS ?? "3");
 export const GLOBAL_DAILY = Number(process.env.SFF_DAILY_RUN_CAP ?? "10");
-/** extra runs per day for people who've connected their own Archil disk (sent a fight to it) */
-export const CONNECTED_BONUS = Number(process.env.SFF_CONNECTED_BONUS_RUNS ?? "5");
+/** extra runs per day for people who say they have an Archil account (honor system) */
+export const ARCHIL_BONUS = Number(process.env.SFF_ARCHIL_BONUS_RUNS ?? process.env.SFF_CONNECTED_BONUS_RUNS ?? "5");
 
 const today = () => new Date().toISOString().slice(0, 10);
 const safe = (s: string) => s.replace(/[^A-Za-z0-9_.-]/g, "_").slice(0, 60);
 
-export type Usage = { user: number; total: number; user_cap: number; global_cap: number; base_cap: number; bonus: number; connected: boolean };
+export type Usage = { user: number; total: number; user_cap: number; global_cap: number; base_cap: number; bonus: number; archil: boolean; show_name: boolean };
 
 export async function usageToday(login: string): Promise<Usage> {
   const reg = await registryDisk();
   const [listing, u] = await Promise.all([reg.listObjects(`usage/${today()}/`, { recursive: true }), getUser(login).catch(() => null)]);
   const keys = listing.objects.map((o) => o.key).filter((k) => k.endsWith(".json"));
-  const connected = !!u?.connected_at;
+  const archil = hasArchil(u);
   return {
     user: keys.filter((k) => k.startsWith(`usage/${today()}/${safe(login)}/`)).length,
     total: keys.length,
-    user_cap: USER_DAILY + (connected ? CONNECTED_BONUS : 0),
+    user_cap: USER_DAILY + (archil ? ARCHIL_BONUS : 0),
     global_cap: GLOBAL_DAILY,
     base_cap: USER_DAILY,
-    bonus: CONNECTED_BONUS,
-    connected,
+    bonus: ARCHIL_BONUS,
+    archil,
+    show_name: showsName(u),
   };
 }
 
@@ -38,9 +39,9 @@ export async function overLimit(login: string): Promise<string | null> {
   const u = await usageToday(login);
   if (u.total >= u.global_cap) return "Today's fights are used up — explore past fights or come back tomorrow.";
   if (u.user >= u.user_cap)
-    return u.connected
+    return u.archil
       ? `You've used your ${u.user_cap} runs for today — come back tomorrow, or explore past fights.`
-      : `You've used your ${u.user_cap} runs for today. Connect your Archil disk (send any fight to it) for +${u.bonus} a day.`;
+      : `You've used your ${u.user_cap} runs for today. Have an Archil account? Tick the box for +${u.bonus} a day.`;
   return null;
 }
 
@@ -73,7 +74,7 @@ export function rateLimit(key: string, perMinute = 6): boolean {
 export const clientIp = (req: Request) => req.headers.get("x-forwarded-for")?.split(",")[0].trim() || req.headers.get("x-real-ip") || "local";
 
 // ---- people + activation funnel (admin) ----
-export type Person = { login: string; provider: string; first_seen: string; last_seen: string; sign_ins: number; connected_at?: string; connected_disks?: string[] };
+export type Person = { login: string; provider: string; first_seen: string; last_seen: string; sign_ins: number; archil_user_at?: string; show_name?: boolean; connected_at?: string };
 
 /** One file per person on the registry disk (users/<login>.json), updated on every sign-in. */
 export async function recordSignIn(login: string, provider: string) {
@@ -88,41 +89,25 @@ async function readAll<T>(prefix: string): Promise<T[]> {
   return Promise.all(objs.map(async (o) => JSON.parse(new TextDecoder().decode(await reg.getObject(o.key))) as T));
 }
 
-/**
- * Signed in → started a fight or what-if → tried "take it home" → delivered to their own Archil disk.
- * A successful delivery is the best signal someone has a working Archil account (they made a disk and a token).
- */
+/** Signed in → started a fight or what-if → said they have an Archil account → opted into public credit. */
 export async function funnel() {
-  const [people, runs, deliveries] = await Promise.all([
-    readAll<Person>("users/"),
-    readAll<{ login: string; kind: string; at: string }>("usage/"),
-    readAll<{ by: string; status: string; to_disk: string; started_at: string }>("deliveries/"),
-  ]);
-  const byPerson = new Map<string, { person?: Person; fights: number; whatifs: number; tried: number; delivered: number; disks: Set<string> }>();
+  const [people, runs] = await Promise.all([readAll<Person>("users/"), readAll<{ login: string; kind: string; at: string }>("usage/")]);
+  const byPerson = new Map<string, { person?: Person; fights: number; whatifs: number }>();
   const row = (login: string) => {
     let r = byPerson.get(login);
-    if (!r) byPerson.set(login, (r = { fights: 0, whatifs: 0, tried: 0, delivered: 0, disks: new Set() }));
+    if (!r) byPerson.set(login, (r = { fights: 0, whatifs: 0 }));
     return r;
   };
   for (const p of people) row(p.login).person = p;
   for (const u of runs) u.kind === "fork" ? row(u.login).whatifs++ : row(u.login).fights++;
-  for (const d of deliveries) {
-    const r = row(d.by);
-    r.tried++;
-    if (d.status === "delivered") {
-      r.delivered++;
-      r.disks.add(d.to_disk);
-    }
-  }
-  const rows = [...byPerson.entries()].map(([login, r]) => ({ login, ...r, disks: [...r.disks] }));
+  const rows = [...byPerson.entries()].map(([login, r]) => ({ login, ...r, archil: hasArchil(r.person), show_name: showsName(r.person) }));
   return {
     steps: [
       { label: "Signed in", n: rows.filter((r) => r.person).length },
       { label: "Started a fight or what-if", n: rows.filter((r) => r.fights + r.whatifs > 0).length },
-      { label: "Tried “take it home”", n: rows.filter((r) => r.tried > 0).length },
-      { label: "Delivered to their own Archil disk (connected)", n: rows.filter((r) => r.delivered > 0 || r.person?.connected_at).length },
+      { label: "Say they have an Archil account", n: rows.filter((r) => r.archil).length },
+      { label: "Show their name on their fights", n: rows.filter((r) => r.show_name).length },
     ],
-    disks: new Set(rows.flatMap((r) => r.disks)).size,
     rows: rows.sort((x, y) => (y.person?.last_seen ?? "").localeCompare(x.person?.last_seen ?? "")),
   };
 }

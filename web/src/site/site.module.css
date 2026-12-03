@@ -159,4 +159,16 @@
 @media (max-width: 560px) { .whoName { display: none; } }
 .runsLeft { padding: 2px 9px; border-radius: 999px; background: rgba(234, 179, 8, 0.14); color: var(--gold-text); font: 600 13px var(--font-text); white-space: nowrap; }
 .runsLine { display: block; font-size: 14px; color: #d4d4d8; }
+/* runs counter + the two opt-ins (honor-system Archil account, public credit) */
+.runsBox { display: grid; gap: 8px; }
+.optins { display: grid; gap: 8px; }
+.optin { display: grid; gap: 2px; }
+.optin label { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 12px; border: 1px solid var(--line); border-radius: 10px; background: rgba(255, 255, 255, 0.02); font-size: 15px; color: var(--text); cursor: pointer; }
+.optin label:hover { border-color: rgba(234, 179, 8, 0.45); }
+.optin label:has(input:focus-visible) { outline: 2px solid var(--gold); outline-offset: 2px; }
+.optin input { width: 20px; height: 20px; flex: none; margin: 0; accent-color: var(--gold); cursor: pointer; }
+.optin input:disabled { cursor: progress; }
+.optinHint { padding-left: 13px; font-size: 13px; line-height: 1.5; color: var(--muted); }
+.optinHint a { color: var(--gold-text); text-decoration: underline; text-underline-offset: 2px; }
+.optinStatus { min-height: 1.5em; margin: 0; font-size: 13px; color: var(--muted); }
 .gold { color: var(--gold-text); font-weight: 600; }

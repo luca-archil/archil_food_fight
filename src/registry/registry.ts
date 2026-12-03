@@ -83,17 +83,41 @@ export async function listRestaurants(): Promise<RestaurantEntry[]> {
   return (await Promise.all(keys.map((k) => getJson<RestaurantEntry>(reg, k)))).filter((x): x is RestaurantEntry => !!x);
 }
 
-// ---- people (users/<login>.json): sign-ins + whether they've connected their own Archil disk ----
+// ---- people (users/<login>.json): sign-ins + their two opt-ins (has an Archil account, show my name) ----
 export type UserRecord = {
   login: string;
   provider: string;
   first_seen: string;
   last_seen: string;
   sign_ins: number;
-  /** set when the person first sent a fight to their own Archil disk: unlocks bonus runs + public attribution */
+  /** self-declared "I have an Archil account" (honor system): unlocks bonus runs. Unset when they untick it. */
+  archil_user_at?: string;
+  /** opt-in: show their GitHub name ("Run by @login") on the fights and what-ifs they run */
+  show_name?: boolean;
+  /** older records: sent a fight to their own Archil disk (counts as both opt-ins until they change a setting) */
   connected_at?: string;
   connected_disks?: string[];
 };
+
+/** Bonus runs: self-declared Archil account, or an older record that delivered a fight to its own disk. */
+export const hasArchil = (u: UserRecord | null | undefined) => !!(u?.archil_user_at || u?.connected_at);
+/** Public credit: explicit opt-in; older connected records keep the credit they had until they change it. */
+export const showsName = (u: UserRecord | null | undefined) => u?.show_name ?? !!u?.connected_at;
+
+/** Update the two opt-ins for a signed-in person (creates the record if their sign-in wasn't recorded). */
+export async function setPerks(login: string, perks: { archil?: boolean; show_name?: boolean }) {
+  const now = new Date().toISOString();
+  const u = (await getUser(login)) ?? { login, provider: login.startsWith("dev-") ? "dev" : "github", first_seen: now, last_seen: now, sign_ins: 0 };
+  const next: UserRecord = { ...u };
+  if (perks.archil !== undefined) {
+    // Unticking also clears an older "connected" flag, so the setting always does what it says.
+    if (perks.archil) next.archil_user_at = u.archil_user_at ?? now;
+    else delete next.archil_user_at, delete next.connected_at;
+  }
+  if (perks.show_name !== undefined) next.show_name = perks.show_name;
+  await putUser(next);
+  return next;
+}
 
 export const userKey = (login: string) => `users/${login.replace(/[^A-Za-z0-9_.-]/g, "_").slice(0, 60)}.json`;
 
@@ -103,11 +127,4 @@ export async function getUser(login: string): Promise<UserRecord | null> {
 
 export async function putUser(u: UserRecord) {
   await putJson(await registryDisk(), userKey(u.login), u);
-}
-
-/** Called after a successful delivery: the person has a working Archil account. */
-export async function markConnected(login: string, disk: string) {
-  const now = new Date().toISOString();
-  const u = (await getUser(login)) ?? { login, provider: login.startsWith("dev-") ? "dev" : "github", first_seen: now, last_seen: now, sign_ins: 0 };
-  await putUser({ ...u, connected_at: u.connected_at ?? now, connected_disks: [...new Set([...(u.connected_disks ?? []), disk])] });
 }

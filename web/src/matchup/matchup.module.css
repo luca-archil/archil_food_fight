@@ -207,19 +207,6 @@
 .share a.ghostBtn { display: inline-flex; align-items: center; text-decoration: none; }
 .signinRow { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 
-/* ---- take this fight home (deliver to the user's Archil disk) ---- */
-.deliver { margin-top: 18px; border-radius: var(--radius); border: 1px solid var(--line); background: var(--surface); }
-.deliver summary { cursor: pointer; padding: 16px 20px; min-height: 44px; }
-.deliver summary .display { font-size: 24px; }
-.deliverBody { display: grid; gap: 12px; padding: 0 20px 20px; }
-.deliverBody > p { margin: 0; max-width: 72ch; font-size: 15px; }
-.steps { margin: 0; padding-left: 20px; display: grid; gap: 6px; font-size: 15px; color: #d4d4d8; }
-.deliverFields { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-@media (max-width: 640px) { .deliverFields { grid-template-columns: 1fr; } }
-.delivered { padding: 14px; border-radius: 12px; border: 1px solid rgba(74, 222, 128, 0.4); background: rgba(74, 222, 128, 0.06); }
-.delivered p { margin: 0 0 8px; }
-.code { margin: 0; padding: 12px 14px; border-radius: 10px; background: var(--bg); border: 1px solid var(--line); overflow-x: auto; font: 13px/1.6 ui-monospace, Menlo, monospace; color: #e4e4e7; }
-
 /* ===== v2 layout: one scrolling page + "On this page" guide ===== */
 .page2 { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 36px; padding-block: 20px 0; }
 .content { display: grid; gap: 28px; min-width: 0; }
@@ -292,9 +279,6 @@
 .evidence { display: grid; gap: 10px; }
 .evidence .claims { padding-bottom: 14px; }
 
-/* take it home: now a plain section */
-.deliver { padding: 0; border: 0; background: none; }
-.deliverBody { padding: 0; }
 
 /* share menu */
 .menu { position: relative; }
@@ -317,9 +301,14 @@
 .table th, .table td { padding: 8px 10px; border-top: 1px solid var(--line); text-align: left; white-space: nowrap; }
 .table th { color: var(--muted); font-weight: 600; font-size: 13px; }
 
-.perks { display: grid; gap: 6px; margin: 0; padding-left: 20px; font-size: 15px; color: #d4d4d8; }
-.perks b { color: var(--text); }
 .runBy { display: inline-flex; align-items: center; gap: 8px; margin-top: 8px; font-size: 14px; color: var(--muted); text-decoration: none; }
 .runBy img { border-radius: 50%; border: 1px solid var(--line-strong); }
 .runBy b { color: var(--text); font-weight: 600; }
 a.runBy:hover b { color: var(--gold-text); }
+
+/* how this was built (bottom of a fight page) */
+.howBuilt p { margin: 0 0 10px; max-width: 72ch; font-size: 15px; line-height: 1.6; color: #d4d4d8; }
+.howBuiltLinks { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.howBuiltLinks a { display: inline-flex; align-items: center; min-height: 44px; }
+.howBuilt a { color: var(--gold-text); font-size: inherit; text-decoration: underline; text-underline-offset: 2px; }
+.howBuilt a:hover { color: var(--gold); }

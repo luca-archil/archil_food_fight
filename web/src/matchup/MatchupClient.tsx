@@ -12,7 +12,7 @@ import { BehindTheFight } from "./BehindTheFight";
 import { Correction } from "./Correction";
 import { ForkBanner, WhatIf } from "./WhatIf";
 import { Share } from "./Share";
-import { Deliver } from "./Deliver";
+import { HowBuilt } from "./HowBuilt";
 import { EvidenceBrowser } from "./EvidenceBrowser";
 import { Results } from "./VerdictPanel";
 import { SectionNav, type NavItem } from "./SectionNav";
@@ -65,7 +65,7 @@ export function MatchupClient({ initial }: { initial: MatchupView }) {
     { id: "evidence", label: "Evidence", count: view.claims.length },
     ...(judged ? [{ id: "behind", label: "Behind the fight" }] : []),
     ...(judged && !view.fork ? [{ id: "whatif", label: "What if…?", count: view.forks.filter((f) => f.status !== "failed").length || undefined }] : []),
-    ...(judged ? [{ id: "home", label: "Take it home" }] : []),
+    ...(judged ? [{ id: "built", label: "How it's built" }] : []),
   ];
 
   return (
@@ -146,8 +146,8 @@ export function MatchupClient({ initial }: { initial: MatchupView }) {
         )}
 
         {judged && (
-          <section id="home" className={styles.section}>
-            <Deliver view={view} />
+          <section id="built" className={styles.section}>
+            <HowBuilt />
           </section>
         )}
 
@@ -157,7 +157,7 @@ export function MatchupClient({ initial }: { initial: MatchupView }) {
   );
 }
 
-/** "Run by @login" — shown only for people who connected their own Archil disk (their opt-in to attribution). */
+/** "Run by @login" — shown only for people who opted in ("Show my GitHub name on fights I run"). */
 function RunByChip({ view }: { view: MatchupView }) {
   const r = view.run_by!;
   const inner = (

@@ -93,7 +93,7 @@ export type MatchupView = MatchupSummary & {
   forks: ForkSummary[];
   /** set when this view IS a fork: the parent's claims with the fork's own verdict, cases and events */
   fork?: ForkSummary;
-  /** who ran this fight (or this what-if) — present only if they connected their own Archil disk (opt-in) */
+  /** who ran this fight (or this what-if) — present only if they opted in to showing their name */
   run_by?: RunBy;
   fetched_at: string;
 };

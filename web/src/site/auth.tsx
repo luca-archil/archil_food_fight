@@ -4,12 +4,14 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import styles from "./site.module.css";
 
+type Usage = { user: number; total: number; user_cap: number; global_cap: number; base_cap: number; bonus: number; archil: boolean; show_name: boolean };
+
 export type Me = {
   user: { login: string; name?: string; avatar?: string; provider: "github" | "dev" } | null;
   admin: boolean;
   providers: { github: boolean; dev: boolean };
   runs_enabled: boolean;
-  usage: { user: number; total: number; user_cap: number; global_cap: number; base_cap: number; bonus: number; connected: boolean } | null;
+  usage: Usage | null;
 };
 
 export function useMe() {
@@ -60,7 +62,7 @@ export function AuthMenu() {
       {me.user.avatar ? <img src={me.user.avatar} alt="" width={28} height={28} className={styles.avatar} /> : <i className={styles.avatarDot} aria-hidden />}
       <span className={styles.whoName}>{me.user.login}</span>
       {me.usage && (
-        <span className={styles.runsLeft} title={me.usage.connected ? "Runs left today (connected: +bonus)" : "Runs left today — connect your Archil disk for more"}>
+        <span className={styles.runsLeft} title={me.usage.archil ? `Runs left today (includes +${me.usage.bonus} for your Archil account)` : "Runs left today"}>
           {Math.max(0, me.usage.user_cap - me.usage.user)} left
         </span>
       )}
@@ -76,25 +78,73 @@ export function AuthMenu() {
   );
 }
 
-/** "2 of 3 runs left today · connect your Archil disk for +5" — shown wherever a run can be started. */
+/**
+ * "2 of 3 runs left today" plus the two opt-ins, shown wherever a run can be started:
+ *  - "I have an Archil account" — honor system, +bonus runs a day
+ *  - "Show my GitHub name on fights I run" — public "Run by @you" credit
+ * Each box saves when ticked; the count updates from the server's answer.
+ */
 export function RunsLeft({ me }: { me: Me | null }) {
-  const u = me?.usage;
-  if (!me?.user || !u) return null;
+  const [usage, setUsage] = useState<Usage | null>(me?.usage ?? null);
+  const [busy, setBusy] = useState<"archil" | "show_name" | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  useEffect(() => setUsage(me?.usage ?? null), [me]);
+  if (!me?.user || !usage) return null;
+  const u = usage;
   const left = Math.max(0, u.user_cap - u.user);
+
+  const save = async (key: "archil" | "show_name", value: boolean) => {
+    setBusy(key);
+    setError(null);
+    setUsage({ ...u, [key]: value }); // optimistic; replaced by the server's numbers
+    const r = await fetch("/api/me/perks", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ [key]: value }) }).catch(() => null);
+    const body = r ? ((await r.json().catch(() => ({}))) as { usage?: Usage; error?: string }) : {};
+    if (r?.ok && body.usage) setUsage(body.usage);
+    else {
+      setUsage(u);
+      setError(body.error ?? "Couldn't save that — try again.");
+    }
+    setBusy(null);
+  };
+
   return (
-    <span className={styles.runsLine}>
-      <b>
-        {left} of {u.user_cap}
-      </b>{" "}
-      runs left today
-      {u.connected ? (
-        <span className="muted"> · includes +{u.bonus} for connecting your Archil disk</span>
-      ) : (
-        <span className="muted">
-          {" "}
-          · <b className={styles.gold}>+{u.bonus} a day</b> when you connect your Archil disk (send any fight to it — &ldquo;Take it home&rdquo; on a fight page)
-        </span>
-      )}
-    </span>
+    <div className={styles.runsBox}>
+      <span className={styles.runsLine}>
+        <b>
+          {left} of {u.user_cap}
+        </b>{" "}
+        runs left today
+        {u.archil && <span className="muted"> · includes +{u.bonus} for your Archil account</span>}
+      </span>
+      <div className={styles.optins} role="group" aria-label="Your options">
+        <div className={styles.optin}>
+          <label>
+            <input type="checkbox" checked={u.archil} disabled={busy !== null} onChange={(e) => save("archil", e.target.checked)} />
+            <span>
+              I have an Archil account <b className={styles.gold}>+{u.bonus} runs a day</b>
+            </span>
+          </label>
+          {!u.archil && (
+            <small className={styles.optinHint}>
+              Honor system. No account?{" "}
+              <a href="https://disk.new" target="_blank" rel="noopener noreferrer">
+                disk.new
+              </a>{" "}
+              makes one, free.
+            </small>
+          )}
+        </div>
+        <div className={styles.optin}>
+          <label>
+            <input type="checkbox" checked={u.show_name} disabled={busy !== null} onChange={(e) => save("show_name", e.target.checked)} />
+            <span>Show my GitHub name on fights I run</span>
+          </label>
+          <small className={styles.optinHint}>&ldquo;Run by @{me.user.login}&rdquo; on the fight page. Off: you stay anonymous.</small>
+        </div>
+      </div>
+      <p className={styles.optinStatus} aria-live="polite">
+        {busy ? "Saving…" : error}
+      </p>
+    </div>
   );
 }
