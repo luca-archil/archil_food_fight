@@ -13,10 +13,33 @@ export async function readIndex(): Promise<FightEntry[]> {
   return listFights();
 }
 
+// ---- which disks the site may touch: only fight disks listed in the registry ----
+// The server's API key can read every disk in the org, and every page/API route takes a disk id from the URL. Only
+// ids in the registry (fights/*.json, written when a fight's disk is created) are ever read, branched or delivered,
+// so nothing else in the org is reachable through the site, even with a guessed id.
+let known: { at: number; ids: Promise<Set<string>> } | undefined;
+const KNOWN_TTL_MS = 30_000;
+const KNOWN_MISS_REFRESH_MS = 5_000; // an unknown id refreshes the list at most this often (no hammering by probing)
+function knownDisks(force = false): Promise<Set<string>> {
+  const age = known ? Date.now() - known.at : Infinity;
+  if (!known || age > KNOWN_TTL_MS || (force && age > KNOWN_MISS_REFRESH_MS)) {
+    const ids = listFights().then((fs) => new Set(fs.map((f) => f.disk)));
+    known = { at: Date.now(), ids };
+    ids.catch(() => (known = undefined));
+  }
+  return known.ids;
+}
+export class NotAFight extends Error {}
+async function assertFightDisk(id: string) {
+  if (!/^dsk-[0-9a-f]+$/.test(id)) throw new NotAFight("bad disk id");
+  if ((await knownDisks()).has(id) || (await knownDisks(true)).has(id)) return;
+  throw new NotAFight("not a fight on this site");
+}
+
 // ---- disk reads, cached briefly (live matchups ~1 s, judged ones longer) ----
 const disks = new Map<string, Disk>();
 async function getDisk(id: string) {
-  if (!/^dsk-[0-9a-f]+$/.test(id)) throw new Error("bad disk id");
+  await assertFightDisk(id);
   let d = disks.get(id);
   if (!d) disks.set(id, (d = await archil().disks.get(id)));
   return d;
