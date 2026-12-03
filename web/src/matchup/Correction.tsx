@@ -28,6 +28,8 @@ export function Correction({ disk }: { disk: string }) {
           <label className={styles.full2}>
             What&rsquo;s wrong? <textarea name="message" required rows={3} />
           </label>
+          {/* honeypot: hidden from people, filled in by bots */}
+          <input name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" style={{ position: "absolute", left: "-9999px", width: 1, height: 1 }} />
           <button className={styles.ghostBtn} disabled={state === "sending"}>
             {state === "sending" ? "Sending…" : "Send"}
           </button>

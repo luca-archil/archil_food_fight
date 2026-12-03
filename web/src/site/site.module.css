@@ -24,7 +24,12 @@
 .navLinks a:hover { color: var(--text); }
 .navLinks .navCta { color: var(--text); border: 1px solid var(--line-strong); }
 .navLinks .navCta:hover { border-color: var(--gold); color: var(--gold-text); }
-@media (max-width: 560px) { .navLinks a:not(.navCta) { display: none; } }
+@media (max-width: 560px) {
+  .navLinks > a:not(.navCta) { display: none; }
+  .logo { font-size: 19px; }
+  .logo .display { white-space: nowrap; }
+  .navLinks a, .navCtaLink { white-space: nowrap; padding: 0 10px; }
+}
 
 /* ---- buttons ---- */
 .primary, .secondary {
@@ -138,3 +143,32 @@
 
 @keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
 @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+
+/* ---- sign-in ---- */
+.signins { display: inline-flex; flex-wrap: wrap; gap: 8px; }
+.navCtaLink { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--line-strong); color: var(--text); text-decoration: none; font-weight: 500; }
+.navCtaLink:hover { border-color: var(--gold); color: var(--gold-text); }
+.who { display: inline-flex; align-items: center; gap: 8px; margin-left: 6px; }
+.who form { display: inline; margin: 0; }
+.avatar { border-radius: 50%; border: 1px solid var(--line-strong); }
+.avatarDot { width: 28px; height: 28px; border-radius: 50%; background: linear-gradient(135deg, var(--red), var(--blue)); }
+.whoName { font-weight: 600; font-size: 14px; }
+.whoLink { min-height: 44px; padding: 0 8px; border: 0; background: none; color: var(--muted); font: 500 14px var(--font-text); cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; }
+.whoLink:hover { color: var(--text); }
+.signinBox { display: grid; gap: 10px; padding: 14px; border-radius: 12px; border: 1px dashed var(--line-strong); color: #d4d4d8; font-size: 15px; }
+@media (max-width: 560px) { .whoName { display: none; } }
+.runsLeft { padding: 2px 9px; border-radius: 999px; background: rgba(234, 179, 8, 0.14); color: var(--gold-text); font: 600 13px var(--font-text); white-space: nowrap; }
+.runsLine { display: block; font-size: 14px; color: #d4d4d8; }
+/* runs counter + the two opt-ins (honor-system Archil account, public credit) */
+.runsBox { display: grid; gap: 8px; }
+.optins { display: grid; gap: 8px; }
+.optin { display: grid; gap: 2px; }
+.optin label { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 12px; border: 1px solid var(--line); border-radius: 10px; background: rgba(255, 255, 255, 0.02); font-size: 15px; color: var(--text); cursor: pointer; }
+.optin label:hover { border-color: rgba(234, 179, 8, 0.45); }
+.optin label:has(input:focus-visible) { outline: 2px solid var(--gold); outline-offset: 2px; }
+.optin input { width: 20px; height: 20px; flex: none; margin: 0; accent-color: var(--gold); cursor: pointer; }
+.optin input:disabled { cursor: progress; }
+.optinHint { padding-left: 13px; font-size: 13px; line-height: 1.5; color: var(--muted); }
+.optinHint a { color: var(--gold-text); text-decoration: underline; text-underline-offset: 2px; }
+.optinStatus { min-height: 1.5em; margin: 0; font-size: 13px; color: var(--muted); }
+.gold { color: var(--gold-text); font-weight: 600; }

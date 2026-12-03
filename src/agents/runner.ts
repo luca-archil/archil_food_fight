@@ -1,4 +1,5 @@
 import { readFile } from "node:fs/promises";
+import { asset } from "../lib/assets.js";
 import type { Disk, Sandbox } from "disk";
 import { MNT, sh } from "../lib/archil.js";
 import type { EventLog, SffEvent } from "../lib/events.js";
@@ -89,8 +90,8 @@ export type GenericAgent = {
 export async function runAgent(o: GenericAgent): Promise<AgentRun> {
   const runDir = `/opt/sff/run/${o.agentId}`;
   await sh(o.sb, `mkdir -p ${runDir}`);
-  await uploadText(o.sb, `${runDir}/system.md`, render(await readFile(`prompts/${o.systemPrompt}.md`, "utf8"), o.vars));
-  await uploadText(o.sb, `${runDir}/user.md`, render(await readFile(`prompts/${o.userPrompt}.md`, "utf8"), o.vars));
+  await uploadText(o.sb, `${runDir}/system.md`, render(await readFile(asset(`prompts/${o.systemPrompt}.md`), "utf8"), o.vars));
+  await uploadText(o.sb, `${runDir}/user.md`, render(await readFile(asset(`prompts/${o.userPrompt}.md`), "utf8"), o.vars));
 
   const p = streamParser(o.events, o.agentId, o.role);
   const r = await sh(o.sb, "/opt/sff/bin/sff-run-agent.sh", {

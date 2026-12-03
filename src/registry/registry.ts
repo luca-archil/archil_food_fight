@@ -11,7 +11,11 @@
 import type { Disk } from "disk";
 import { archil, getJson, putJson } from "../lib/archil.js";
 
-export type FightEntry = { id: string; disk: string; a: string; b: string; category: string; created_at: string; featured?: boolean };
+export type FightEntry = {
+  id: string; disk: string; a: string; b: string; category: string; created_at: string; featured?: boolean;
+  /** filled in by the orchestrator when a run ends (resumes add up) */
+  created_by?: string; cost_usd?: number; runs?: number; last_outcome?: string;
+};
 
 export type ProfileInfo = {
   rev: string; // profiles/<rev>/ on the restaurant disk, e.g. 20261201
@@ -77,4 +81,65 @@ export async function listRestaurants(): Promise<RestaurantEntry[]> {
   const reg = await registryDisk();
   const keys = (await reg.listObjects("restaurants/", { recursive: true })).objects.map((o) => o.key).filter((k) => k.endsWith(".json"));
   return (await Promise.all(keys.map((k) => getJson<RestaurantEntry>(reg, k)))).filter((x): x is RestaurantEntry => !!x);
+}
+
+// ---- people (users/<login>.json): sign-ins + their two opt-ins (has an Archil account, show my name) ----
+export type UserRecord = {
+  login: string;
+  provider: string;
+  first_seen: string;
+  last_seen: string;
+  sign_ins: number;
+  /** self-declared "I have an Archil account" (honor system): unlocks bonus runs. Unset when they untick it. */
+  archil_user_at?: string;
+  /** opt-in: show their GitHub name ("Run by @login") on the fights and what-ifs they run */
+  show_name?: boolean;
+  /** older records: sent a fight to their own Archil disk (counts as both opt-ins until they change a setting) */
+  connected_at?: string;
+  connected_disks?: string[];
+};
+
+/** Bonus runs: self-declared Archil account, or an older record that delivered a fight to its own disk. */
+export const hasArchil = (u: UserRecord | null | undefined) => !!(u?.archil_user_at || u?.connected_at);
+/** Public credit: explicit opt-in; older connected records keep the credit they had until they change it. */
+export const showsName = (u: UserRecord | null | undefined) => u?.show_name ?? !!u?.connected_at;
+
+/** Update the two opt-ins for a signed-in person (creates the record if their sign-in wasn't recorded). */
+export async function setPerks(login: string, perks: { archil?: boolean; show_name?: boolean }) {
+  const now = new Date().toISOString();
+  const u = (await getUser(login)) ?? { login, provider: login.startsWith("dev-") ? "dev" : "github", first_seen: now, last_seen: now, sign_ins: 0 };
+  const next: UserRecord = { ...u };
+  if (perks.archil !== undefined) {
+    // Unticking also clears an older "connected" flag, so the setting always does what it says.
+    if (perks.archil) next.archil_user_at = u.archil_user_at ?? now;
+    else delete next.archil_user_at, delete next.connected_at;
+  }
+  if (perks.show_name !== undefined) next.show_name = perks.show_name;
+  await putUser(next);
+  return next;
+}
+
+export const userKey = (login: string) => `users/${login.replace(/[^A-Za-z0-9_.-]/g, "_").slice(0, 60)}.json`;
+
+export async function getUser(login: string): Promise<UserRecord | null> {
+  return getJson<UserRecord>(await registryDisk(), userKey(login));
+}
+
+export async function putUser(u: UserRecord) {
+  await putJson(await registryDisk(), userKey(u.login), u);
+}
+
+// ---- correction requests ("Owner? Request a correction") ----
+export type CorrectionRequest = { at: string; disk: string; name: string; contact: string; message: string };
+
+export async function addCorrection(c: CorrectionRequest) {
+  const key = `corrections/${c.at.replace(/[:.]/g, "-")}-${Math.random().toString(36).slice(2, 8)}.json`;
+  await putJson(await registryDisk(), key, c);
+}
+
+export async function listCorrections(): Promise<CorrectionRequest[]> {
+  const reg = await registryDisk();
+  const keys = (await reg.listObjects("corrections/", { recursive: true })).objects.map((o) => o.key).filter((k) => k.endsWith(".json"));
+  const all = await Promise.all(keys.map((k) => getJson<CorrectionRequest>(reg, k)));
+  return all.filter((x): x is CorrectionRequest => !!x).sort((x, y) => y.at.localeCompare(x.at));
 }

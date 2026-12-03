@@ -7,4 +7,5 @@
 - A closing line of at most 20 words.
 - Max {{max_words}} words in total.
 
+{{fork_instruction}}
 Then reply `CASE WRITTEN`.

@@ -16,14 +16,15 @@
     "matchup": "tsx --env-file-if-exists=.env scripts/matchup.ts",
     "registry": "tsx --env-file-if-exists=.env scripts/registry.ts",
     "profile-test": "tsx --env-file-if-exists=.env scripts/profile-test.ts",
-    "reweigh": "tsx --env-file-if-exists=.env scripts/reweigh.ts"
+    "reweigh": "tsx --env-file-if-exists=.env scripts/reweigh.ts",
+    "fork": "tsx --env-file-if-exists=.env scripts/fork.ts"
   },
   "dependencies": {
-    "disk": "1.12.1"
+    "disk": "1.18.1",
+    "tsx": "4.23.15"
   },
   "devDependencies": {
     "@types/node": "24.19.3",
-    "tsx": "4.23.15",
     "typescript": "5.9.3"
   }
 }

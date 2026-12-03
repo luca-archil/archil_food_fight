@@ -11,6 +11,7 @@
  * fight disk (S3 API, task ids renamed p-1NN → <side>-1NN) and validates it there, so each fight stays frozen.
  */
 import { readFile } from "node:fs/promises";
+import { asset } from "../lib/assets.js";
 import type { Disk } from "disk";
 import { archil, getJson, putJson } from "../lib/archil.js";
 import type { EventLog } from "../lib/events.js";
@@ -22,7 +23,7 @@ import { stamp } from "./plan.js";
 export type ProfileQuestions = { version: number; max_age_days: number; questions: { n: number; criterion: string; question: string }[] };
 
 export async function loadProfileQuestions(): Promise<ProfileQuestions> {
-  return JSON.parse(await readFile("data/profile-questions.json", "utf8"));
+  return JSON.parse(await readFile(asset("data/profile-questions.json"), "utf8"));
 }
 
 /** Registry entry + disk for a restaurant, creating both the first time it's seen. */

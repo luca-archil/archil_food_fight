@@ -5,6 +5,7 @@
  * Changing weights never needs a re-judge: scores are per criterion.
  */
 import { readFile } from "node:fs/promises";
+import { asset } from "../lib/assets.js";
 import type { Disk } from "disk";
 import { putJson } from "../lib/archil.js";
 import { render } from "../agents/researcher.js";
@@ -14,14 +15,14 @@ export type BalancedPreset = { label: string; weights: Record<string, number>; w
 
 /** Standard weights from data/rubric.json — used for "Overall" fights and as the fallback. */
 export async function defaultWeights(): Promise<Record<string, number>> {
-  const base = JSON.parse(await readFile("data/rubric.json", "utf8")) as Rubric;
+  const base = JSON.parse(await readFile(asset("data/rubric.json"), "utf8")) as Rubric;
   return base.presets.balanced.weights;
 }
 
 /** The shared weighting rules (prompts/weights.rules.md), pre-rendered so they can be dropped into another prompt. */
 export async function weightsRules(rubric: Rubric, category: string): Promise<string> {
   const d = await defaultWeights();
-  return render(await readFile("prompts/weights.rules.md", "utf8"), {
+  return render(await readFile(asset("prompts/weights.rules.md"), "utf8"), {
     category,
     criteria_keys: rubric.criteria.map((c) => `\`${c.key}\``).join(", "),
     default_weights: rubric.criteria.map((c) => `${c.key} ${Math.round((d[c.key] ?? 0) * 100)}`).join(", "),

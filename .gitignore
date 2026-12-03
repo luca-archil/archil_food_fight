@@ -17,3 +17,5 @@ web/.data/
 # internal working notes + build spec (kept local, not published)
 NOTES.md
 SF_FOOD_FIGHTS_SPEC.md
+# throwaway verification scripts
+web/scripts/_*.mjs

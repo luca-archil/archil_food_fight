@@ -21,7 +21,7 @@ import styles from "./fight.module.css";
 const RED = "#dc2626";
 const BLUE = "#2563eb";
 const GAP = 0.47; // half the distance between the fighters (tuned so the punch reaches)
-const IMPACT_S = 0.42; // when the Mixamo punch connects; the defender reacts here
+const IMPACT_S = 0.33; // punch reaches full extension at 0.33 s (measured from boxer.glb); the defender reacts here
 const REF_POS: [number, number, number] = [0, RING_FLOOR, -1.05]; // upstage centre, visible between the fighters
 
 /** Resolves after `sec` seconds, or as soon as `stop()` turns true (checked every 50 ms). */

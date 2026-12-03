@@ -1,7 +1,8 @@
 "use client";
 /** Start a matchup. Curated list (spec §14) once it exists; free text until then. Runs need the server switch on. */
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import { RunsLeft, SignInButtons, useMe } from "./auth";
 import styles from "./site.module.css";
 
 type Curated = { category: string; restaurants: string[] }[];
@@ -13,10 +14,10 @@ export function StartFight({ curated }: { curated: Curated }) {
   const [b, setB] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [enabled, setEnabled] = useState<boolean | null>(null);
-  useEffect(() => {
-    fetch("/api/status").then((r) => r.json()).then((s) => setEnabled(!!s.runs_enabled)).catch(() => setEnabled(false));
-  }, []);
+  const me = useMe();
+  const enabled = me ? me.runs_enabled : null;
+  const signedIn = !!me?.user;
+  const left = me?.usage ? Math.max(0, me.usage.user_cap - me.usage.user) : null;
   // Curated names (when the list exists) are suggestions, never a restriction: any two places can fight.
   const names = [...new Set(curated.flatMap((c) => c.restaurants).filter((r) => !/^TBD/.test(r)))];
 
@@ -73,13 +74,23 @@ export function StartFight({ curated }: { curated: Curated }) {
           ))}
         </datalist>
       </label>
-      <button className={styles.primary} disabled={busy || enabled === false}>
-        {busy ? "Booking the ring…" : "Start the fight"}
-      </button>
+      {me && !signedIn ? (
+        <div className={styles.signinBox}>
+          <span>Sign in to start a fight — browsing stays open to everyone.</span>
+          <SignInButtons me={me} />
+        </div>
+      ) : (
+        <button className={styles.primary} disabled={busy || enabled === false || left === 0}>
+          {busy ? "Booking the ring…" : "Start the fight"}
+        </button>
+      )}
+      <RunsLeft me={me} />
       <p className={styles.hint} role={error ? "alert" : undefined}>
         {error ??
           (enabled === false
-            ? "New fights are paused on this server (sign-in and daily limits come next). Explore past fights meanwhile."
+            ? "New fights are paused on this server right now. Explore past fights meanwhile."
+            : signedIn
+            ? "Places that have fought before reuse their research, so their fights are faster."
             : "Leave the focus blank for an overall showdown. Places that have fought before reuse their research, so their fights are faster and cheaper.")}
       </p>
     </form>

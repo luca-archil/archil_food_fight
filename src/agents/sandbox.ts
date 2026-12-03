@@ -1,4 +1,5 @@
 import { readFile } from "node:fs/promises";
+import { asset } from "../lib/assets.js";
 import type { Disk, Sandbox, SandboxNetwork } from "disk";
 import { archil, MNT, ms, REGION, sandboxName, sh } from "../lib/archil.js";
 
@@ -43,6 +44,10 @@ export type AgentSandboxOptions = {
   timings?: Record<string, number>;
   /** mount only this subdirectory of the disk at MNT (restaurant disks: profiles/<rev>) */
   subdirectory?: string;
+  /** start with no disk mounted (forks mount a branch themselves with `archil mount --branch`) */
+  noMount?: boolean;
+  /** mount the disk read-only (for jobs that only read a fight) */
+  readOnly?: boolean;
 };
 
 /**
@@ -80,18 +85,46 @@ async function installClaudeCode(sb: Sandbox) {
 /**
  * A stopped sandbox with Claude Code installed and no disks mounted. Agent sandboxes are forks of it, so each agent
  * skips the npm install (Archil sandbox fork = checkpoint + branch of the template's root disk).
+ *
+ * Built safely: the install runs in a `<name>-build-<random>` sandbox, and only a finished build is forked to the real
+ * name — so a sandbox with the template's name is always complete, even if a run dies mid-build. One build per process
+ * (agents start in parallel); if another process finishes first, its template is used and ours is discarded. The
+ * finished build stays, stopped, as the template's parent (one per Claude Code version).
  */
-export async function ensureTemplate(timings?: Record<string, number>): Promise<Sandbox> {
-  const client = archil();
-  let tpl = (await client.sandboxes.list()).find((s) => s.name === TEMPLATE_NAME);
+let templateP: Promise<Sandbox> | undefined;
+export function ensureTemplate(timings?: Record<string, number>): Promise<Sandbox> {
+  templateP ??= buildTemplate(timings).catch((e) => {
+    templateP = undefined;
+    throw e;
+  });
+  return templateP;
+}
+
+async function findTemplate(): Promise<Sandbox | undefined> {
+  // Exact-name match on our side too: never trust a server-side filter alone.
+  return (await archil().sandboxes.list({ name: TEMPLATE_NAME })).find((s) => s.name === TEMPLATE_NAME);
+}
+
+async function buildTemplate(timings?: Record<string, number>): Promise<Sandbox> {
+  let tpl = await findTemplate();
   if (!tpl) {
     console.log(`  building agent template ${TEMPLATE_NAME} (one-time)…`);
-    const [created, createMs] = await ms(() =>
-      client.sandboxes.create({ name: TEMPLATE_NAME, baseImage: BASE_IMAGE, vcpuCount: VCPU, memSizeMiB: MEM_MIB, maxTtlSeconds: TEMPLATE_TTL_S }),
+    const buildName = sandboxName(TEMPLATE_NAME, "build", Math.random().toString(36).slice(2, 8));
+    const [build, createMs] = await ms(() =>
+      archil().sandboxes.create({ name: buildName, baseImage: BASE_IMAGE, vcpuCount: VCPU, memSizeMiB: MEM_MIB, maxTtlSeconds: TEMPLATE_TTL_S }),
     );
-    tpl = created;
-    const [, installMs] = await ms(() => installClaudeCode(tpl!));
-    if (timings) Object.assign(timings, { template_create_ms: createMs, template_install_ms: installMs });
+    try {
+      const [, installMs] = await ms(() => installClaudeCode(build));
+      if (timings) Object.assign(timings, { template_create_ms: createMs, template_install_ms: installMs });
+      await build.stop();
+      tpl = await build.fork({ name: TEMPLATE_NAME });
+      // The build stays (stopped) as the template's parent: Archil can't delete a sandbox that has forks.
+    } catch (e) {
+      // Install failed, or another process forked its template first: discard our build (it has no forks).
+      await destroySandbox(build);
+      tpl = await findTemplate();
+      if (!tpl) throw e;
+    }
   }
   if (tpl.status !== "stopped") await tpl.stop();
   return tpl;
@@ -101,7 +134,9 @@ export async function ensureTemplate(timings?: Record<string, number>): Promise<
 export async function createAgentSandbox(opts: AgentSandboxOptions): Promise<Sandbox> {
   const t = opts.timings ?? {};
   const name = sandboxName("sff", opts.runId, opts.agentId);
-  const mounts = [{ disk: opts.disk.id, path: MNT, conditional: true, ...(opts.subdirectory ? { subdirectory: opts.subdirectory } : {}) }];
+  const mounts = opts.noMount
+    ? []
+    : [{ disk: opts.disk.id, path: MNT, ...(opts.readOnly ? { readOnly: true } : { conditional: true }), ...(opts.subdirectory ? { subdirectory: opts.subdirectory } : {}) }];
   const network = networkPolicy(opts);
 
   // Step 1: get a sandbox. Everything after this point cleans it up on failure
@@ -139,7 +174,7 @@ export async function uploadTools(sb: Sandbox) {
   await sh(sb, "mkdir -p /opt/sff/bin /opt/sff/run");
   for (const f of TOOL_FILES) {
     const dest = `/opt/sff/bin/${f.split("/").pop()}`;
-    await sb.files.uploadFile(await readFile(f), dest, { mode: 0o755 });
+    await sb.files.uploadFile(await readFile(asset(f)), dest, { mode: 0o755 });
   }
   // `sff-fetch` on PATH for the agent.
   const r = await sh(sb, "ln -sf /opt/sff/bin/sff-fetch.mjs /opt/sff/bin/sff-fetch && /opt/sff/bin/sff-fetch 2>&1 | head -1");
