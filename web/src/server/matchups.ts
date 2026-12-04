@@ -38,7 +38,8 @@ async function assertFightDisk(id: string) {
 
 // ---- disk reads, cached briefly (live matchups ~1 s, judged ones longer) ----
 const disks = new Map<string, Disk>();
-async function getDisk(id: string) {
+/** A fight disk the site may read (registry-listed); throws NotAFight otherwise. */
+export async function getDisk(id: string) {
   await assertFightDisk(id);
   let d = disks.get(id);
   if (!d) disks.set(id, (d = await archil().disks.get(id)));

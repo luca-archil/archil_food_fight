@@ -13,6 +13,7 @@ import { Correction } from "./Correction";
 import { ForkBanner, WhatIf } from "./WhatIf";
 import { Share } from "./Share";
 import { HowBuilt } from "./HowBuilt";
+import { DiskExplorer } from "./DiskExplorer";
 import { EvidenceBrowser } from "./EvidenceBrowser";
 import { Results } from "./VerdictPanel";
 import { SectionNav, type NavItem } from "./SectionNav";
@@ -64,6 +65,7 @@ export function MatchupClient({ initial }: { initial: MatchupView }) {
     ...(judged ? [{ id: "results", label: "Results" }] : []),
     { id: "evidence", label: "Evidence", count: view.claims.length },
     ...(judged ? [{ id: "behind", label: "Behind the fight" }] : []),
+    { id: "disk", label: "The disk" },
     ...(judged && !view.fork ? [{ id: "whatif", label: "What if…?", count: view.forks.filter((f) => f.status !== "failed").length || undefined }] : []),
     ...(judged ? [{ id: "built", label: "How it's built" }] : []),
   ];
@@ -138,6 +140,11 @@ export function MatchupClient({ initial }: { initial: MatchupView }) {
             <BehindTheFight view={view} live={false} />
           </section>
         )}
+
+        <section id="disk" className={styles.section}>
+          <h2 className={`display ${styles.h2}`}>The disk</h2>
+          <DiskExplorer view={view} />
+        </section>
 
         {judged && !view.fork && (
           <section id="whatif" className={styles.section}>
