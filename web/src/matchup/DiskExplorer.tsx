@@ -179,9 +179,6 @@ export function DiskExplorer({ view }: { view: MatchupView }) {
 
   return (
     <div className={styles.explorer}>
-      <p className={styles.intro}>
-        Everything in this fight is plain files on one Archil disk: the agents read and write them like any folder. Click into the folders, and click any file to see exactly what&rsquo;s inside.
-      </p>
       <div className={styles.window} role="region" aria-label={`Files on disk ${view.disk}`}>
         <div className={styles.titlebar}>
           <span className={styles.lights} aria-hidden>

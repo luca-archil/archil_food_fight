@@ -12,9 +12,14 @@ export function SiteHeader() {
           <span className="display">SF Food Fights</span>
         </Link>
         <nav className={styles.navLinks} aria-label="Main">
-          <Link href="/#fights">Fights</Link>
-          <Link href="/#how">How it works</Link>
+          <div className={styles.navPages}>
+            <Link href="/#fights">Fights</Link>
+            <Link href="/#how">How it works</Link>
+          </div>
           <Link href="/#start" className={styles.navCta}>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" aria-hidden focusable="false">
+              <path d="M12 5v14M5 12h14" />
+            </svg>
             Start a fight
           </Link>
           <AuthMenu />

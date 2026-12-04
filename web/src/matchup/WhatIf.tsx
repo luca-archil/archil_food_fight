@@ -39,16 +39,7 @@ export function WhatIf({ view }: { view: MatchupView }) {
   }
 
   return (
-    <section className={styles.whatIf} aria-labelledby="whatif-h">
-      <div className={styles.whatIfHead}>
-        <h2 id="whatif-h" className="display">
-          What if…?
-        </h2>
-        <p className="muted">
-          Change one thing and re-run the fight from a checkpoint. It runs on a branch of this fight&rsquo;s disk, so the original stays
-          exactly as it was.
-        </p>
-      </div>
+    <div className={styles.whatIf}>
 
       {view.forks.filter((f) => f.status !== "failed").length > 0 && (
         <ul className={styles.forkList}>
@@ -115,7 +106,7 @@ export function WhatIf({ view }: { view: MatchupView }) {
         </p>
       </form>
       </details>
-    </section>
+    </div>
   );
 }
 

@@ -6,7 +6,6 @@ const REPO = "https://github.com/luca-archil/archil_food_fight";
 export function HowBuilt() {
   return (
     <div className={styles.howBuilt}>
-      <h2 className={`display ${styles.h2}`}>How this was built</h2>
       <p>
         Every fight runs on its own <a href="https://archil.com" target="_blank" rel="noopener noreferrer">Archil</a> disk,
         and each restaurant keeps a disk of its research, so the next fight reuses it. The agents work in parallel on the same files, checking a
