@@ -50,5 +50,12 @@ export async function readFightFile(diskId: string, key: string): Promise<{ key:
       text = JSON.stringify(JSON.parse(text), null, 2);
     } catch {}
   }
-  return { key, size: f.size, text, truncated };
+  return { key, size: f.size, text: hidePeople(text), truncated };
 }
+
+/**
+ * Who ran a fight or a what-if is stored on the disk (the site needs it to credit people who opted in), but the
+ * explorer never shows it: the value is replaced, whatever the file type, before anything is sent.
+ */
+const PERSON_FIELDS = /("(?:created_by|forked_by|run_by|requested_by|login|email|user)"\s*:\s*)"(?:[^"\\]|\\.)*"/g;
+export const hidePeople = (text: string) => text.replace(PERSON_FIELDS, '$1"(hidden)"');
