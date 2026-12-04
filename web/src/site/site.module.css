@@ -171,3 +171,10 @@
 .optinHint a { color: var(--gold-text); text-decoration: underline; text-underline-offset: 2px; }
 .optinStatus { min-height: 1.5em; margin: 0; font-size: 13px; color: var(--muted); }
 .gold { color: var(--gold-text); font-weight: 600; }
+
+/* fight list couldn't load (RetrySoon) */
+.retry { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; padding: 16px; border-radius: var(--radius, 14px); border: 1px solid var(--line-strong); background: var(--surface); }
+.retry p { margin: 0; }
+.retryBtn { min-height: 44px; padding: 0 18px; border-radius: 999px; border: 1px solid var(--line-strong); background: transparent; color: var(--text); font-weight: 600; cursor: pointer; }
+.retryBtn:hover { border-color: var(--text); }
+.retryBtn:disabled { opacity: 0.6; cursor: default; }
