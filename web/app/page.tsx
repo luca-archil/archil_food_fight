@@ -4,6 +4,7 @@ import { HomeHero } from "@/site/HomeHero";
 import { MatchupCard } from "@/site/MatchupCard";
 import { SiteFooter, SiteHeader } from "@/site/SiteHeader";
 import { StartFight } from "@/site/StartFight";
+import { RetrySoon } from "@/site/RetrySoon";
 import styles from "@/site/site.module.css";
 // Bundled at build time (no file read at run time: the host only ships files the build traced).
 import curatedFile from "../../data/curated.json";
@@ -17,8 +18,21 @@ const STEPS = [
   { n: "04", t: "Judge", d: "A locked-down judge scores every round. The app — not the judge — picks the winner for your priorities." },
 ];
 
+/** The fight list, retried once. On failure the page still renders and refreshes itself (RetrySoon). */
+async function loadMatchups() {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return { matchups: await listMatchups(), failed: false };
+    } catch (e) {
+      console.error(`[home] couldn't list fights (attempt ${attempt}): ${e instanceof Error ? e.message : e}`);
+      if (attempt >= 2) return { matchups: [], failed: true };
+      await new Promise((r) => setTimeout(r, 600));
+    }
+  }
+}
+
 export default async function Home() {
-  const matchups = await listMatchups();
+  const { matchups, failed } = await loadMatchups();
   const featured = matchups.find((m) => m.featured && m.status === "judged") ?? matchups.find((m) => m.status === "judged");
   const view = featured ? await getMatchup(featured.disk).catch(() => null) : null;
   const curated = curatedFile.categories;
@@ -37,7 +51,7 @@ export default async function Home() {
             {matchups.map((m) => (
               <MatchupCard key={m.disk} m={m} />
             ))}
-            {!matchups.length && <p className="muted">No fights yet. Start the first one.</p>}
+            {failed ? <RetrySoon /> : !matchups.length && <p className="muted">No fights yet. Start the first one.</p>}
           </div>
         </section>
 

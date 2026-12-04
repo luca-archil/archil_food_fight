@@ -35,7 +35,11 @@ let registry: Promise<Disk> | undefined;
 export function registryDisk(): Promise<Disk> {
   const id = process.env.SFF_REGISTRY_DISK;
   if (!id) throw new Error("SFF_REGISTRY_DISK is not set (run: npm run registry -- --init)");
-  return (registry ??= archil().disks.get(id));
+  // Don't keep a failed lookup: one API hiccup would otherwise break every later request on this server.
+  return (registry ??= archil().disks.get(id).catch((e) => {
+    registry = undefined;
+    throw e;
+  }));
 }
 
 /** Create the registry disk (once). Returns its id; put it in .env as SFF_REGISTRY_DISK. */
