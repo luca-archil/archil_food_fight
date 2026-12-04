@@ -17,17 +17,31 @@
 .dotRed, .dotBlue { display: inline-block; width: 9px; height: 9px; border-radius: 50%; flex: none; }
 .dotRed { background: var(--red); box-shadow: 0 0 10px rgba(239, 68, 68, 0.6); }
 .dotBlue { background: var(--blue); box-shadow: 0 0 10px rgba(59, 130, 246, 0.6); }
-.navLinks { display: flex; align-items: center; gap: 4px; }
-.navLinks a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 999px; text-decoration: none; color: var(--muted); font-weight: 500; transition: color 150ms ease-out; }
-.navLinks a:hover { color: var(--text); }
-.navLinks .navCta { color: var(--text); border: 1px solid var(--line-strong); }
-.navLinks .navCta:hover { border-color: var(--gold); color: var(--gold-text); }
+.navLinks { display: flex; align-items: center; gap: 10px; }
+.navPages { display: flex; align-items: center; gap: 2px; padding: 3px; border-radius: 999px; border: 1px solid var(--line); background: rgba(255, 255, 255, 0.02); }
+.navPages a { display: inline-flex; align-items: center; min-height: 38px; padding: 0 14px; border-radius: 999px; text-decoration: none; color: var(--muted); font: 500 15px var(--font-text); transition: color 150ms ease-out, background 150ms ease-out; }
+.navPages a:hover { color: var(--text); background: rgba(255, 255, 255, 0.06); }
+.navCta { display: inline-flex; align-items: center; gap: 7px; min-height: 40px; padding: 0 16px; border-radius: 999px; background: var(--gold); color: #0b0a0d; text-decoration: none; font: 800 15px var(--font-display); letter-spacing: 0.06em; text-transform: uppercase; box-shadow: 0 0 22px rgba(234, 179, 8, 0.22); transition: background 150ms ease-out, box-shadow 150ms ease-out, transform 150ms ease-out; }
+.navCta:hover { background: var(--gold-text); box-shadow: 0 0 30px rgba(234, 179, 8, 0.38); }
+.navCta:active { transform: scale(0.97); }
+.navLinks a:focus-visible, .accountBtn:focus-visible, .menuItem:focus-visible { outline: 2px solid var(--gold-text); outline-offset: 2px; }
+.signIn { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line-strong); color: var(--text); text-decoration: none; font: 600 15px var(--font-text); transition: border-color 150ms ease-out, background 150ms ease-out; }
+.signIn:hover { border-color: var(--text); background: rgba(255, 255, 255, 0.04); }
+.authSlot { display: inline-block; width: 96px; height: 40px; }
+@media (max-width: 720px) {
+  .navPages { display: none; }
+}
 @media (max-width: 560px) {
-  .navLinks > a:not(.navCta) { display: none; }
   .logo { font-size: 19px; }
   .logoMark { width: 34px; height: 34px; }
-  .logo .display { white-space: nowrap; }
-  .navLinks a, .navCtaLink { white-space: nowrap; padding: 0 10px; }
+  .logo :global(.display) { white-space: nowrap; }
+  .navLinks { gap: 6px; }
+  .navCta { padding: 0 12px; font-size: 14px; }
+  .signIn { padding: 0 12px; }
+}
+.navCta, .signIn, .accountBtn { white-space: nowrap; }
+@media (max-width: 480px) {
+  .logo :global(.display) { display: none; }
 }
 
 /* ---- buttons ---- */
@@ -147,15 +161,23 @@
 .signins { display: inline-flex; flex-wrap: wrap; gap: 8px; }
 .navCtaLink { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--line-strong); color: var(--text); text-decoration: none; font-weight: 500; }
 .navCtaLink:hover { border-color: var(--gold); color: var(--gold-text); }
-.who { display: inline-flex; align-items: center; gap: 8px; margin-left: 6px; }
-.who form { display: inline; margin: 0; }
+.account { position: relative; }
+.accountBtn { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 10px 0 4px; border-radius: 999px; border: 1px solid var(--line-strong); background: var(--surface); color: var(--text); font: 600 14px var(--font-text); cursor: pointer; transition: border-color 150ms ease-out; }
+.accountBtn:hover, .accountBtn[aria-expanded="true"] { border-color: var(--text); }
+.caret { color: var(--muted); transition: transform 150ms ease-out; }
+.accountBtn[aria-expanded="true"] .caret { transform: rotate(180deg); }
 .avatar { border-radius: 50%; border: 1px solid var(--line-strong); }
 .avatarDot { width: 28px; height: 28px; border-radius: 50%; background: linear-gradient(135deg, var(--red), var(--blue)); }
 .whoName { font-weight: 600; font-size: 14px; }
-.whoLink { min-height: 44px; padding: 0 8px; border: 0; background: none; color: var(--muted); font: 500 14px var(--font-text); cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; }
-.whoLink:hover { color: var(--text); }
-.signinBox { display: grid; gap: 10px; padding: 14px; border-radius: 12px; border: 1px dashed var(--line-strong); color: #d4d4d8; font-size: 15px; }
 @media (max-width: 560px) { .whoName { display: none; } }
+.menu { position: absolute; right: 0; top: calc(100% + 8px); min-width: 220px; padding: 6px; border-radius: 14px; border: 1px solid var(--line-strong); background: var(--surface-2); box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55); animation: menuIn 140ms ease-out both; }
+.menu form { margin: 0; }
+.menuHead { margin: 0 0 6px; padding: 8px 10px 10px; border-bottom: 1px solid var(--line); font-size: 13px; color: var(--muted); line-height: 1.5; }
+.menuHead b { color: var(--text); }
+.menuItem { display: flex; align-items: center; width: 100%; min-height: 40px; padding: 0 10px; border: 0; border-radius: 9px; background: none; color: var(--text); font: 500 14px var(--font-text); text-decoration: none; text-align: left; cursor: pointer; }
+.menuItem:hover { background: rgba(255, 255, 255, 0.06); }
+@keyframes menuIn { from { opacity: 0; transform: translateY(-4px); } }
+@media (prefers-reduced-motion: reduce) { .menu { animation: none; } }
 .runsLeft { padding: 2px 9px; border-radius: 999px; background: rgba(234, 179, 8, 0.14); color: var(--gold-text); font: 600 13px var(--font-text); white-space: nowrap; }
 .runsLine { display: block; font-size: 14px; color: #d4d4d8; }
 /* runs counter + the two opt-ins (honor-system Archil account, public credit) */

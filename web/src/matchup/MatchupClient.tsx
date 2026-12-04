@@ -13,6 +13,7 @@ import { Correction } from "./Correction";
 import { ForkBanner, WhatIf } from "./WhatIf";
 import { Share } from "./Share";
 import { HowBuilt } from "./HowBuilt";
+import { DiskExplorer } from "./DiskExplorer";
 import { EvidenceBrowser } from "./EvidenceBrowser";
 import { Results } from "./VerdictPanel";
 import { SectionNav, type NavItem } from "./SectionNav";
@@ -64,23 +65,33 @@ export function MatchupClient({ initial }: { initial: MatchupView }) {
     ...(judged ? [{ id: "results", label: "Results" }] : []),
     { id: "evidence", label: "Evidence", count: view.claims.length },
     ...(judged ? [{ id: "behind", label: "Behind the fight" }] : []),
+    { id: "disk", label: "The disk" },
     ...(judged && !view.fork ? [{ id: "whatif", label: "What if…?", count: view.forks.filter((f) => f.status !== "failed").length || undefined }] : []),
     ...(judged ? [{ id: "built", label: "How it's built" }] : []),
   ];
+
+  const num = (id: string) => String(nav.findIndex((i) => i.id === id) + 1).padStart(2, "0");
 
   return (
     <main className={`wrap ${styles.page2}`}>
       <SectionNav items={nav} />
       <div className={styles.content}>
         {view.fork && <ForkBanner view={view} />}
-        <header className={styles.titleRow}>
-          <div>
-            <p className={styles.kicker}>{view.category}</p>
-            <h1 className="display">
-              <span className="redText">{view.a}</span> <span className={styles.vs}>vs</span> <span className="blueText">{view.b}</span>
-            </h1>
-            {view.run_by && <RunByChip view={view} />}
+        <header className={styles.fightHead}>
+          <h1 className="display">
+            <span className="redText">{view.a}</span> <span className={styles.vs}>vs</span> <span className="blueText">{view.b}</span>
+          </h1>
+          <div className={styles.question}>
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden focusable="false">
+              <path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z" />
+              <path d="M9.6 9.5a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.1-2.4 3.6M12 16.5h.01" />
+            </svg>
+            <div>
+              <p className={styles.qLabel}>The question</p>
+              <p className={styles.qText}>{sentence(view.category)}</p>
+            </div>
           </div>
+          <div className={styles.headMeta}>
           {live ? (
             <span className={styles.liveBadge}>
               <i aria-hidden /> {LIVE_LABEL[view.status]}
@@ -90,6 +101,8 @@ export function MatchupClient({ initial }: { initial: MatchupView }) {
           ) : (
             balanced && <span className={styles.metaPill}>{balanced.winner === "draw" ? "Balanced card: draw" : `${sideName(view, balanced.winner)} wins`}</span>
           )}
+          {view.run_by && <RunByChip view={view} />}
+          </div>
         </header>
 
         {judged && source && decision ? (
@@ -120,33 +133,38 @@ export function MatchupClient({ initial }: { initial: MatchupView }) {
 
         {judged && decision && (
           <section id="results" className={styles.section}>
-            <h2 className={`display ${styles.h2}`}>Results</h2>
+            <SectionHead n={num("results")} title="Results" note="The judge's scorecard, round by round. Weigh the rounds your way and see if the winner changes." />
             <Results view={view} weights={weights} label={label} decision={decision} balanced={balanced} preset={preset} custom={custom} setCustom={(c) => (setCustom(c), setPreset("custom"))} />
           </section>
         )}
 
         <section id="evidence" className={styles.section}>
-          <h2 className={`display ${styles.h2}`}>
-            Evidence <span className={styles.h2Count}>{view.claims.length}</span>
-          </h2>
+          <SectionHead n={num("evidence")} title="Evidence" count={view.claims.length} note="Every claim the researchers filed, each with its quote and the page it came from." />
           <EvidenceBrowser view={view} />
         </section>
 
         {judged && (
           <section id="behind" className={styles.section}>
-            <h2 className={`display ${styles.h2}`}>Behind the fight</h2>
+            <SectionHead n={num("behind")} title="Behind the fight" note="How the agents ran: the checkpoints, the locks, and the full event log." />
             <BehindTheFight view={view} live={false} />
           </section>
         )}
 
+        <section id="disk" className={styles.section}>
+          <SectionHead n={num("disk")} title="The disk" note="Everything in this fight is plain files on one Archil disk: the agents read and write them like any folder. Click into the folders, and click a file to see what's inside." />
+          <DiskExplorer view={view} />
+        </section>
+
         {judged && !view.fork && (
           <section id="whatif" className={styles.section}>
+            <SectionHead n={num("whatif")} title="What if…?" note="Change one thing and re-run the fight from a checkpoint. It runs on a branch of this fight's disk, so the original stays exactly as it was." />
             <WhatIf view={view} />
           </section>
         )}
 
         {judged && (
           <section id="built" className={styles.section}>
+            <SectionHead n={num("built")} title="How this was built" />
             <HowBuilt />
           </section>
         )}
@@ -174,5 +192,24 @@ function RunByChip({ view }: { view: MatchupView }) {
     </a>
   ) : (
     <span className={styles.runBy}>{inner}</span>
+  );
+}
+
+/** "where to eat …" → "Where to eat …" */
+const sentence = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
+
+/** A section's heading: its number in the page guide, the title, and one line on what's in it. */
+function SectionHead({ n, title, note, count }: { n: string; title: string; note?: string; count?: number }) {
+  return (
+    <div className={styles.secHead}>
+      <p className={styles.secNum} aria-hidden>
+        {n}
+      </p>
+      <h2 className="display">
+        {title}
+        {count !== undefined && <span className={styles.h2Count}>{count}</span>}
+      </h2>
+      {note && <p className={styles.secNote}>{note}</p>}
+    </div>
   );
 }
